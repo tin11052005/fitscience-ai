@@ -4,7 +4,7 @@ import {
   Calendar, TrendingUp, Scale, LineChart as LineChartIcon, Settings, LogOut,
   Menu, X, ArrowRight, ChevronRight, Zap, Dumbbell, Award, Flame, Target,
   Clock, CheckCircle2, Search, ShieldCheck, AlertTriangle, Plus, Trash2,
-  Pause, RotateCcw, Upload, Eye, Info, Lock, Check
+  Pause, RotateCcw, Upload, Eye, Info, Lock, Check, Video, Camera
 } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -776,10 +776,18 @@ export default function App() {
   const [aiAnalysisResult, setAiAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  // 訓練播放器狀態
+  // AI 影片動作校正狀態
+  const [formCheckExerciseId, setFormCheckExerciseId] = useState('squat');
+  const [formVideoUrl, setFormVideoUrl] = useState(null);
+  const [extractedFrames, setExtractedFrames] = useState([]); // [{ time, dataUrl }]
+  const [isExtractingFrames, setIsExtractingFrames] = useState(false);
+  const [isCheckingForm, setIsCheckingForm] = useState(false);
+  const [formCheckResult, setFormCheckResult] = useState(null);
+
+  // 訓練執行播放器狀態
   const [activeDayIndex, setActiveDayIndex] = useState(0);
-  const [useEasyVersion, setUseEasyVersion] = useState(false);
   const [completedExercises, setCompletedExercises] = useState({});
+  const [useEasyVersion, setUseEasyVersion] = useState(false);
   const [restSeconds, setRestSeconds] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [workoutLogForm, setWorkoutLogForm] = useState({
@@ -1117,46 +1125,32 @@ export default function App() {
     const avgRpe = count > 0
       ? Math.round((workoutHistory.reduce((sum, w) => sum + (Number(w.rpe) || 0), 0) / count) * 10) / 10
       : 0;
-    return { count, totalMin, completionRate, avgRpe };
+    return { count, totalMin, totalCompleted, totalPlanned, completionRate, avgRpe };
   }, [workoutHistory]);
 
-  // 六大體適能雷達圖資料（未測驗項目誠實顯示 0 與「尚未測驗」）
-  const radarData = useMemo(() => {
-    const scale = (val, max) => (val === null || val === undefined || val === '' ? 0 : Math.min(100, Math.round((Number(val) / max) * 100)));
-    return [
-      { metric: '心肺耐力', score: scale(assessment.cardioSteps, 80), raw: assessment.cardioSteps !== null && assessment.cardioSteps !== undefined ? `${assessment.cardioSteps} 下` : '尚未測驗' },
-      { metric: '下肢肌力', score: scale(assessment.squats, 40), raw: assessment.squats !== null && assessment.squats !== undefined ? `${assessment.squats} 下` : '尚未測驗' },
-      { metric: '上肢肌耐力', score: scale(assessment.pushups, 30), raw: assessment.pushups !== null && assessment.pushups !== undefined ? `${assessment.pushups} 下` : '尚未測驗' },
-      { metric: '核心穩定', score: scale(assessment.plankSec, 90), raw: assessment.plankSec !== null && assessment.plankSec !== undefined ? `${assessment.plankSec} 秒` : '尚未測驗' },
-      { metric: '柔軟度', score: assessment.flexibilityCm !== null && assessment.flexibilityCm !== undefined ? Math.max(0, Math.min(100, Math.round(((Number(assessment.flexibilityCm) + 10) / 40) * 100))) : 0, raw: assessment.flexibilityCm !== null && assessment.flexibilityCm !== undefined ? `${assessment.flexibilityCm} cm` : '尚未測驗' },
-      { metric: '平衡協調', score: scale(assessment.balanceSec, 60), raw: assessment.balanceSec !== null && assessment.balanceSec !== undefined ? `${assessment.balanceSec} 秒` : '尚未測驗' }
-    ];
-  }, [assessment]);
-
-  // 儲存 AI 課表至 Supabase
-  const savePlanToSupabase = async (planObj) => {
-    if (!supabaseSession?.user?.id || !isSupabaseConfigured) return;
-    try {
-      await sbFetch('/rest/v1/workout_plans', {
-        method: 'POST',
-        body: JSON.stringify({
-          user_id: supabaseSession.user.id,
-          primary_goal_name: planObj.primaryGoalName,
-          minutes_per_session: planObj.minutesPerSession,
-          source_label: planObj.sourceLabel,
-          injury_note: planObj.injuryNote,
-          plan_data: planObj
-        })
-      });
-    } catch (err) {
-      showToast(`課表雲端儲存失敗：${err.message}`, 'error');
-    }
-  };
-
-  // 呼叫 Gemini API 產生 JSON 或文字內容
+  // 呼叫 Gemini API 產生 JSON 或文字內容（優先走 Vercel 後端 /api/gemini，保護金鑰）
   const callGeminiAPI = async (promptText) => {
     const cleanKey = geminiApiKey.trim();
-    if (!cleanKey) throw new Error('尚未設定 Gemini API Key');
+    // 1. 優先透過後端代理（所有使用者免輸入金鑰即可使用）
+    const proxyRes = await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }]
+      })
+    }).catch(() => null);
+
+    if (proxyRes) {
+      const proxyData = await proxyRes.json().catch(() => ({}));
+      if (proxyRes.ok && proxyData?.text) return proxyData.text;
+      // 若後端已存在且回傳明確錯誤（且使用者未自備金鑰），直接拋出該錯誤
+      if (!cleanKey && proxyRes.status !== 404) {
+        throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
+      }
+    }
+
+    // 2. 備援：本地預覽環境或使用者有自訂金鑰時，改用瀏覽器直連
+    if (!cleanKey) throw new Error('尚未設定 Gemini API Key（正式站請在 Vercel 設定 GEMINI_API_KEY）');
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
       {
@@ -1176,110 +1170,156 @@ export default function App() {
     return text;
   };
 
-  // 產生依條件客製化的安全純徒手課表（優先呼叫 Gemini API，失敗則誠實回退至本地規則引擎）
-  const generateRuleBasedPlan = async () => {
-    setIsGeneratingPlan(true);
-    const days = Math.max(2, Math.min(5, Number(profile.daysPerWeek) || 3));
-    const mins = Number(profile.minutesPerSession) || 30;
-    const isBeginner = profile.experience === '初學者' || assessment.pushups === null || assessment.pushups < 8;
-    const hasInjury = Boolean(profile.injuries && profile.injuries.trim().length > 0);
-    const goalObj = TRAINING_GOALS.find(g => g.id === profile.primaryGoal) || TRAINING_GOALS[0];
-
-    // 1) 若有填寫 Gemini API Key，嘗試呼叫真實 AI
-    if (geminiApiKey.trim()) {
-      try {
-        const prompt = `你是一位專業運動科學教練，請用繁體中文（台灣慣用語）為使用者設計一份「100% 純徒手（零器材，不可用單槓/彈力帶/椅子/啞鈴）」的 ${days} 天週課表。
-使用者資料：
-- 經驗：${profile.experience}
-- 主要目標：${goalObj.title}
-- 單次時間：${mins} 分鐘
-- 舊傷與限制：${profile.injuries || '無'}
-- 體適能評估（未測驗代表跳過）：心肺踏步=${assessment.cardioSteps ?? '未測驗'}、深蹲=${assessment.squats ?? '未測驗'}、伏地挺身=${assessment.pushups ?? '未測驗'}、棒式=${assessment.plankSec ?? '未測驗'}秒、柔軟度=${assessment.flexibilityCm ?? '未測驗'}cm、單腳平衡=${assessment.balanceSec ?? '未測驗'}秒。
-
-請嚴格只回傳純 JSON（不要加上 \`\`\`json 標記），格式如下：
-{
-  "days": [
-    {
-      "day": "Day 1",
-      "theme": "每日主題",
-      "warmup": "暖身說明",
-      "cooldown": "收操說明",
-      "exercises": [
-        { "name": "動作名稱", "sets": 3, "reps": "8-12 次", "restSec": 60, "rpe": "RPE 6", "easy": "簡化版動作" }
-      ]
-    }
-  ]
-}`;
-        const raw = await callGeminiAPI(prompt);
-        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        if (Array.isArray(parsed?.days) && parsed.days.length > 0) {
-          const aiPlan = {
-            generatedAt: new Date().toLocaleString('zh-TW'),
-            sourceLabel: 'Gemini API 即時個人化生成',
-            primaryGoalName: goalObj.title,
-            minutesPerSession: mins,
-            injuryNote: hasInjury ? `已納入舊傷/限制考量：「${profile.injuries}」，建議全程以無痛範圍執行。` : null,
-            days: parsed.days
-          };
-          setWorkoutPlan(aiPlan);
-          setActiveDayIndex(0);
-          setCompletedExercises({});
-          await savePlanToSupabase(aiPlan);
-          setIsGeneratingPlan(false);
-          showToast('已由 Gemini AI 產生並同步個人化課表！', 'success');
-          return;
+  // 呼叫 Gemini 2.5 Flash 多模態 API 分析動作關鍵影格（優先走 Vercel 後端 /api/gemini）
+  const callGeminiVisionAPI = async (promptText, frames) => {
+    const cleanKey = geminiApiKey.trim();
+    const parts = [
+      { text: promptText },
+      ...frames.map(f => ({
+        inline_data: {
+          mime_type: 'image/jpeg',
+          data: f.dataUrl.replace(/^data:image\/jpeg;base64,/, '')
         }
-      } catch (err) {
-        showToast(`Gemini 生成失敗，已改用安全規則課表：${err.message}`, 'error');
+      }))
+    ];
+
+    // 1. 優先透過後端代理（所有使用者免輸入金鑰即可使用）
+    const proxyRes = await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }] })
+    }).catch(() => null);
+
+    if (proxyRes) {
+      const proxyData = await proxyRes.json().catch(() => ({}));
+      if (proxyRes.ok && proxyData?.text) return proxyData.text;
+      if (!cleanKey && proxyRes.status !== 404) {
+        throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
       }
     }
 
-    // 2) 安全備援：本地運動科學規則引擎
-    const baseSets = mins <= 25 ? 2 : 3;
-    const targetRpe = isBeginner || hasInjury ? 'RPE 5–6（保留餘力，重品質）' : 'RPE 6–7（中度挑戰）';
+    // 2. 備援：本地預覽環境或使用者有自訂金鑰時，改用瀏覽器直連
+    if (!cleanKey) throw new Error('尚未設定 Gemini API Key（正式站請在 Vercel 設定 GEMINI_API_KEY）');
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }]
+        })
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+    }
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) throw new Error('Gemini 未回傳分析內容');
+    return text;
+  };
 
-    const templates = [
+  // 從上傳或錄製的影片自動擷取 4 張關鍵影格（本機處理不上傳影片檔）
+  const extractKeyFramesFromVideo = (file) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.src = url;
+    video.muted = true;
+    video.playsInline = true;
+    video.crossOrigin = 'anonymous';
+
+    video.onloadedmetadata = async () => {
+      const duration = video.duration;
+      if (!duration || !Number.isFinite(duration)) {
+        URL.revokeObjectURL(url);
+        reject(new Error('無法讀取影片長度，請換一段 MP4 / MOV / WebM 影片試試。'));
+        return;
+      }
+      const ratios = [0.15, 0.4, 0.65, 0.85];
+      const canvas = document.createElement('canvas');
+      const maxWidth = 480;
+      const scale = Math.min(1, maxWidth / (video.videoWidth || maxWidth));
+      canvas.width = Math.round((video.videoWidth || 480) * scale);
+      canvas.height = Math.round((video.videoHeight || 270) * scale);
+      const ctx = canvas.getContext('2d');
+      const frames = [];
+
+      try {
+        for (const r of ratios) {
+          const targetTime = Math.min(duration - 0.1, Math.max(0, duration * r));
+          await new Promise((resSeek) => {
+            video.currentTime = targetTime;
+            video.onseeked = () => resSeek();
+          });
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          frames.push({
+            time: `${targetTime.toFixed(1)}s`,
+            dataUrl: canvas.toDataURL('image/jpeg', 0.72)
+          });
+        }
+        resolve({ url, frames });
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('影片格式不支援或檔案損毀，建議使用手機 MP4 / MOV 影片。'));
+    };
+  });
+
+  // 依個人條件產生純徒手每週課表（優先使用 Gemini，否則使用本地規則引擎）
+  const generateRuleBasedPlan = async () => {
+    setIsGeneratingPlan(true);
+    const goalObj = TRAINING_GOALS.find(g => g.id === profile.primaryGoal) || TRAINING_GOALS[0];
+    const mins = Number(profile.minutesPerSession) || 30;
+    const daysCount = Math.max(2, Math.min(5, Number(profile.daysPerWeek) || 3));
+    const hasInjury = Boolean(profile.injuries && profile.injuries.trim());
+
+    const dayTemplates = [
       {
         day: 'Day 1',
-        theme: `${goalObj.title}：全身啟動與基礎控制`,
-        warmup: '貓牛式 8 次 + 高抬腿低衝擊踏步 45 秒 + 肩繞環 10 次',
-        cooldown: '胸大肌伸展 30 秒 + 大腿前側伸展 30 秒 + 腹式呼吸 1 分鐘',
+        theme: '全身啟動與基礎控制',
+        warmup: '貓牛式 8 次 + 原地輕踏步 2 分鐘',
+        cooldown: '全身伸展與腹式呼吸 3 分鐘',
         exercises: [
-          { name: '徒手深蹲', sets: baseSets, reps: isBeginner ? '8–10 次' : '12–15 次', restSec: 60, rpe: targetRpe, easy: '半蹲控制幅度 8 次' },
-          { name: '徒手伏地挺身', sets: baseSets, reps: isBeginner ? '6–8 次' : '10–12 次', restSec: 60, rpe: targetRpe, easy: '靠牆或跪姿伏地挺身 8 次' },
-          { name: '俯臥 Y-T-W 背部啟動', sets: baseSets, reps: '每姿勢 6–8 次', restSec: 45, rpe: 'RPE 5–6', easy: '短槓桿 W 字抬舉 8 次' },
-          { name: '前臂棒式', sets: baseSets, reps: isBeginner ? '20–30 秒' : '35–45 秒', restSec: 45, rpe: targetRpe, easy: '跪姿棒式 25 秒' }
+          { name: '徒手深蹲', easy: '半蹲控制幅度', sets: 3, reps: '10–12 次', restSec: 60, rpe: 'RPE 6–7' },
+          { name: '徒手伏地挺身', easy: '跪姿伏地挺身', sets: 3, reps: '6–10 次', restSec: 60, rpe: 'RPE 6–7' },
+          { name: '俯臥 Y-T-W 背部啟動', easy: '短槓桿 W 字抬舉', sets: 3, reps: '每姿勢 6–8 次', restSec: 45, rpe: 'RPE 5–6' },
+          { name: '前臂棒式', easy: '跪姿前臂棒式', sets: 3, reps: '25–40 秒', restSec: 45, rpe: 'RPE 6' }
         ]
       },
       {
         day: 'Day 2',
-        theme: '心肺耐力、核心穩定與單腳平衡',
-        warmup: '原地踏步 60 秒 + 髖關節繞環 10 次',
-        cooldown: '嬰兒式放鬆 45 秒 + 腿後側溫和伸展 30 秒',
+        theme: '心肺耐力、核心穩定與平衡',
+        warmup: '開合跳 30 秒 + 肩髖繞環 2 分鐘',
+        cooldown: '腿後側與髖屈肌伸展 3 分鐘',
         exercises: [
-          { name: '高抬腿低衝擊踏步', sets: baseSets, reps: '45 秒', restSec: 45, rpe: 'RPE 6', easy: '慢節奏踏步 35 秒' },
-          { name: '臀橋', sets: baseSets, reps: '12–15 次', restSec: 45, rpe: targetRpe, easy: '短程臀橋 10 次' },
-          { name: '單腳站立平衡', sets: 2, reps: '每側 25–30 秒', restSec: 30, rpe: 'RPE 4–5', easy: '單手輕扶牆面輔助' }
+          { name: '高抬腿低衝擊踏步', easy: '慢節奏踏步', sets: 3, reps: '45 秒', restSec: 45, rpe: 'RPE 6' },
+          { name: '臀橋', easy: '短程雙腳臀橋', sets: 3, reps: '12–15 次', restSec: 45, rpe: 'RPE 6–7' },
+          { name: '鳥狗式核心穩定', easy: '僅單獨抬腿或舉手', sets: 3, reps: '每側 8 次', restSec: 45, rpe: 'RPE 5–6' },
+          { name: '單腳站立平衡', easy: '單手輕扶牆面輔助', sets: 2, reps: '每側 30 秒', restSec: 30, rpe: 'RPE 5' }
         ]
       },
       {
         day: 'Day 3',
-        theme: '下肢控制、上肢耐力與活動度',
-        warmup: '貓牛式 8 次 + 徒手半蹲 8 次',
-        cooldown: '臀肌伸展 30 秒 + 全身深呼吸放鬆 2 分鐘',
+        theme: '下肢控制、全身整合與活動度',
+        warmup: '貓牛式 8 次 + 徒手深蹲熱身 8 次',
+        cooldown: '背部與臀部伸展 4 分鐘',
         exercises: [
-          { name: '徒手深蹲', sets: baseSets, reps: isBeginner ? '10 次' : '12–15 次（慢速 3 秒下）', restSec: 60, rpe: targetRpe, easy: '控制幅度半蹲 8 次' },
-          { name: '徒手伏地挺身', sets: baseSets, reps: isBeginner ? '6–8 次' : '8–12 次', restSec: 60, rpe: targetRpe, easy: '跪姿伏地挺身 8 次' },
-          { name: '臀橋', sets: baseSets, reps: '12 次（頂峰停 2 秒）', restSec: 45, rpe: targetRpe, easy: '標準雙腳臀橋 10 次' },
-          { name: '貓牛式脊椎活動', sets: 2, reps: '8 次', restSec: 30, rpe: 'RPE 3–4', easy: '小幅度脊椎流動' }
+          { name: '徒手交替弓箭步', easy: '扶牆輔助後跨步弓箭步', sets: 3, reps: '每側 8–10 次', restSec: 60, rpe: 'RPE 6–7' },
+          { name: '登山者核心跑', easy: '慢速控制版登山者', sets: 3, reps: '30 秒', restSec: 45, rpe: 'RPE 6–7' },
+          { name: '開合跳', easy: '低衝擊交替側跨步開合', sets: 3, reps: '30–40 秒', restSec: 45, rpe: 'RPE 6' },
+          { name: '前臂棒式', easy: '跪姿前臂棒式', sets: 2, reps: '30–45 秒', restSec: 45, rpe: 'RPE 6' }
         ]
       }
     ];
 
-    const selectedDays = Array.from({ length: days }, (_, idx) => {
-      const base = templates[idx % templates.length];
-      return { ...base, day: `Day ${idx + 1}` };
+    const selectedDays = Array.from({ length: daysCount }, (_, i) => {
+      const tpl = dayTemplates[i % dayTemplates.length];
+      return { ...tpl, day: `Day ${i + 1}` };
     });
 
     const fallbackPlan = {
@@ -1335,7 +1375,8 @@ export default function App() {
     {
       title: 'AI 分析',
       items: [
-        { id: 'analysis', label: 'AI 訓練分析', icon: LineChartIcon }
+        { id: 'analysis', label: 'AI 訓練分析', icon: LineChartIcon },
+        { id: 'formcheck', label: 'AI 動作分析', icon: Video }
       ]
     }
   ];
@@ -1809,165 +1850,161 @@ export default function App() {
       </div>
     </div>
   );
+  // 頁面 11.5：AI 動作分析（錄影 / 上傳影片擷取關鍵影格）
+  const renderFormCheckPage = () => {
+    const targetExercise = EXERCISES.find(e => e.id === formCheckExerciseId) || EXERCISES[0];
 
-  // 頁面 4：六大體適能評估（含定期檢測追蹤與進步對照）
-  const renderAssessmentPage = () => {
-    const tests = [
-      { key: 'cardioSteps', label: '心肺耐力（1 分鐘低衝擊踏步）', unit: '下', desc: '紀錄 60 秒內穩定完成且維持自然呼吸的抬膝總次數。' },
-      { key: 'squats', label: '下肢肌力（1 分鐘徒手深蹲）', unit: '下', desc: '以動作品質優先，膝蓋對齊腳尖、脊椎保持中立。' },
-      { key: 'pushups', label: '上肢肌耐力（連續伏地挺身）', unit: '下', desc: '依程度選擇標準或跪姿，一旦腰部塌陷即停止計算。' },
-      { key: 'plankSec', label: '核心穩定（前臂棒式）', unit: '秒', desc: '保持頭肩髖踝一直線，自然呼吸不憋氣。' },
-      { key: 'flexibilityCm', label: '柔軟度（坐姿體前彎）', unit: 'cm', desc: '允許跳過；僅於無疼痛下溫和前伸測量。' },
-      { key: 'balanceSec', label: '神經肌肉適能（單腳站立）', unit: '秒', desc: '睜眼測試支撐腳穩定維持時間，建議靠牆保護。' }
-    ];
+    const handleVideoSelect = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      setFormCheckResult(null);
+      setIsExtractingFrames(true);
+      try {
+        const { url, frames } = await extractKeyFramesFromVideo(file);
+        if (formVideoUrl) URL.revokeObjectURL(formVideoUrl);
+        setFormVideoUrl(url);
+        setExtractedFrames(frames);
+        showToast('已成功擷取 4 張關鍵動作畫面！', 'success');
+      } catch (err) {
+        showToast(err.message || '影片處理失敗', 'error');
+      } finally {
+        setIsExtractingFrames(false);
+      }
+    };
 
-    // 計算基準值（最舊一筆紀錄）與下次建議檢測日
-    const baseline = assessmentHistory.length > 0 ? assessmentHistory[assessmentHistory.length - 1] : null;
-    const latestDateStr = assessmentHistory[0]?.recordedAt || new Date().toISOString().slice(0, 10);
-    const nextRetestDate = new Date(latestDateStr);
-    nextRetestDate.setDate(nextRetestDate.getDate() + retestIntervalWeeks * 7);
-    const daysUntilRetest = Math.ceil((nextRetestDate.getTime() - Date.now()) / 86400000);
-    const isDueForRetest = daysUntilRetest <= 0;
+    const runFormCheckAI = async () => {
+      if (!extractedFrames.length) {
+        showToast('請先錄影或上傳一段訓練影片', 'error');
+        return;
+      }
+      setIsCheckingForm(true);
+      try {
+        const prompt = `你是一位專業且親切的運動科學教練。以下 4 張圖是使用者執行「${targetExercise.name}（${targetExercise.en}）」的連續關鍵影格（依時間順序）。
+該動作的標準執行步驟為：
+${targetExercise.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+常見錯誤為：
+${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
+
+請用繁體中文（台灣慣用語），嚴格根據畫面看得到的細節給出誠實回饋（看不清楚的地方請直接說明，不要瞎猜）：
+1. 【整體動作觀察】
+2. 【做得好的地方】
+3. 【需要調整的細節與風險】
+4. 【下次練習的具體修正口訣】`;
+        const reply = await callGeminiVisionAPI(prompt, extractedFrames);
+        setFormCheckResult({
+          text: reply,
+          exerciseName: targetExercise.name,
+          createdAt: new Date().toLocaleString('zh-TW')
+        });
+        showToast('已完成 AI 動作正確性分析！', 'success');
+      } catch (err) {
+        showToast(`AI 分析失敗：${err.message}`, 'error');
+      } finally {
+        setIsCheckingForm(false);
+      }
+    };
 
     return (
       <div className="space-y-6 max-w-4xl">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold text-white">六大體適能評估</h1>
-            <p className="text-sm text-slate-400">所有項目皆允許留白跳過，並可透過定期重測追蹤真實進步幅度。</p>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">檢測週期：</span>
-            <select
-              value={retestIntervalWeeks}
-              onChange={e => setRetestIntervalWeeks(Number(e.target.value))}
-              className="px-3 py-2 rounded-xl bg-[#0F172A] border border-slate-700 text-white outline-none focus:border-emerald-500"
-            >
-              <option value={2}>每 2 週</option>
-              <option value={4}>每 4 週</option>
-              <option value={8}>每 8 週</option>
-            </select>
-          </div>
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">AI 影片動作分析</h1>
+          <p className="text-sm text-slate-400">
+            錄影或上傳 5–15 秒的訓練短片，系統會在本機自動擷取 4 張關鍵影格，再交由 Gemini 2.5 Flash 提供動作修正建議。
+          </p>
         </div>
 
-        {/* 定期檢測提醒卡片 */}
-        <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${isDueForRetest ? 'bg-amber-500/10 border-amber-500/40 text-amber-200' : 'bg-sky-500/10 border-sky-500/30 text-sky-200'}`}>
-          <div className="flex items-center gap-2.5">
-            <Calendar className={`w-4 h-4 shrink-0 ${isDueForRetest ? 'text-amber-400' : 'text-sky-400'}`} />
-            <div>
-              <strong className="text-white block">
-                {isDueForRetest ? '已到建議的定期檢測時間！' : `距離下次建議檢測還有 ${daysUntilRetest} 天`}
-              </strong>
-              <span className="opacity-85">下次建議重測日期：{nextRetestDate.toISOString().slice(0, 10)}（週期：每 {retestIntervalWeeks} 週一次）</span>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-slate-950/60 border border-slate-700 font-bold text-[11px] shrink-0">
-            已累積 {assessmentHistory.length} 筆檢測
+        <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-2">
+          <Lock className="w-4 h-4 shrink-0 mt-0.5 text-sky-400" />
+          <span>
+            <strong>隱私與拍攝小提醒：</strong>影片檔案<strong>不會上傳至資料庫</strong>，僅於瀏覽器本機擷取 4 張低解析度關鍵畫面進行 AI 分析。建議從<strong>側面 45°–90°</strong>、全身入鏡拍攝效果最準確。
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {tests.map(t => (
-            <div key={t.key} className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-2.5">
-              <div className="font-bold text-sm text-white">{t.label}</div>
-              <p className="text-xs text-slate-400 leading-relaxed">{t.desc}</p>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  placeholder="可留白跳過"
-                  value={assessment[t.key] ?? ''}
-                  onChange={e => {
-                    const val = e.target.value === '' ? null : Number(e.target.value);
-                    setAssessment(prev => ({ ...prev, [t.key]: val, isDemo: false, updatedAt: new Date().toLocaleDateString('zh-TW') }));
-                  }}
-                  className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-emerald-500 outline-none"
-                />
-                <span className="text-xs text-slate-400 w-8">{t.unit}</span>
+        <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <label className="space-y-1.5 text-xs text-slate-300">
+              <span className="font-semibold">1. 選擇要檢查的徒手動作</span>
+              <select
+                value={formCheckExerciseId}
+                onChange={e => {
+                  setFormCheckExerciseId(e.target.value);
+                  setFormCheckResult(null);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm outline-none focus:border-sky-500"
+              >
+                {EXERCISES.map(ex => (
+                  <option key={ex.id} value={ex.id}>{ex.name}（{ex.category}）</option>
+                ))}
+              </select>
+            </label>
+
+            <div className="flex flex-wrap gap-2">
+              <label className="flex-1 px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
+                <Camera className="w-4 h-4" /> 立即錄影
+                <input type="file" accept="video/*" capture="environment" onChange={handleVideoSelect} className="hidden" />
+              </label>
+              <label className="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
+                <Upload className="w-4 h-4" /> 上傳影片
+                <input type="file" accept="video/*" onChange={handleVideoSelect} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          {isExtractingFrames && (
+            <div className="p-4 rounded-xl bg-slate-900 text-xs text-slate-300 text-center">
+              正在本機擷取關鍵動作畫面，請稍候...
+            </div>
+          )}
+
+          {formVideoUrl && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+              <div className="lg:col-span-5">
+                <div className="text-xs font-semibold text-slate-400 mb-1.5">原始影片預覽</div>
+                <video src={formVideoUrl} controls playsInline className="w-full rounded-xl border border-slate-700 bg-black max-h-64" />
+              </div>
+              <div className="lg:col-span-7 space-y-2">
+                <div className="text-xs font-semibold text-slate-400">已自動擷取 4 張關鍵影格</div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {extractedFrames.map((f, idx) => (
+                    <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-900">
+                      <img src={f.dataUrl} alt={`關鍵畫面 ${idx + 1}`} className="w-full h-28 object-cover" />
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-white font-mono">
+                        #{idx + 1} · {f.time}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
+          )}
 
-        <div className="flex flex-wrap gap-3">
-          <button
-            onClick={async () => {
-              const newEntry = {
-                id: `assess-${Date.now()}`,
-                recordedAt: new Date().toISOString().slice(0, 10),
-                cardioSteps: assessment.cardioSteps,
-                squats: assessment.squats,
-                pushups: assessment.pushups,
-                plankSec: assessment.plankSec,
-                flexibilityCm: assessment.flexibilityCm,
-                balanceSec: assessment.balanceSec,
-                isDemo: false
-              };
-              if (supabaseSession?.user?.id && isSupabaseConfigured) {
-                try {
-                  const inserted = await sbFetch('/rest/v1/fitness_assessments', {
-                    method: 'POST',
-                    headers: { Prefer: 'return=representation' },
-                    body: JSON.stringify({
-                      user_id: supabaseSession.user.id,
-                      cardio_steps: assessment.cardioSteps,
-                      squats: assessment.squats,
-                      pushups: assessment.pushups,
-                      plank_sec: assessment.plankSec,
-                      flexibility_cm: assessment.flexibilityCm,
-                      balance_sec: assessment.balanceSec
-                    })
-                  });
-                  if (inserted?.[0]?.id) newEntry.id = inserted[0].id;
-                  showToast(`評估結果已同步至 Supabase（${assessment.updatedAt}）`, 'success');
-                } catch (err) {
-                  showToast(`雲端儲存失敗：${err.message}`, 'error');
-                }
-              } else {
-                showToast(`目前未連線雲端，評估已記錄於本機（${assessment.updatedAt}）`, 'info');
-              }
-              setAssessmentHistory(prev => [newEntry, ...prev]);
-            }}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-sm"
-          >
-            保存本次檢測並加入追蹤
-          </button>
-          <button onClick={() => setCurrentPage('dashboard')} className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
-            查看雷達圖概況
-          </button>
-        </div>
-
-        {/* 基準值 vs. 最新數值進步對照 */}
-        {baseline && (
-          <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-sm text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-400" /> 進步幅度對照（基準 {baseline.recordedAt} vs. 目前）
-              </h2>
-              {baseline.isDemo && <span className="px-2 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-300">示範基準</span>}
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-[11px] text-slate-400">
+              {geminiApiKey.trim()
+                ? '已設定本機 Gemini 金鑰，將直接協助分析。'
+                : '正式站已支援後端 AI 代理，使用者免填金鑰即可直接分析。'}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              {tests.map(t => {
-                const baseVal = baseline[t.key];
-                const currVal = assessment[t.key];
-                const hasBoth = baseVal !== null && baseVal !== undefined && currVal !== null && currVal !== undefined;
-                const delta = hasBoth ? Math.round((Number(currVal) - Number(baseVal)) * 10) / 10 : null;
-                return (
-                  <div key={t.key} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <div className="text-slate-400 truncate">{t.label.split('（')[0]}</div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-extrabold text-white text-base">
-                        {currVal !== null && currVal !== undefined ? `${currVal}${t.unit}` : '—'}
-                      </span>
-                      {delta !== null && (
-                        <span className={`font-bold text-[11px] ${delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-amber-400' : 'text-slate-400'}`}>
-                          {delta > 0 ? `+${delta}` : delta}{t.unit}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[10px] text-slate-500">基準：{baseVal !== null && baseVal !== undefined ? `${baseVal}${t.unit}` : '未測驗'}</div>
-                  </div>
-                );
-              })}
+            <button
+              onClick={runFormCheckAI}
+              disabled={isCheckingForm || !extractedFrames.length}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Sparkles className="w-4 h-4" />
+              {isCheckingForm ? 'AI 視覺分析中...' : '開始 AI 動作校正分析'}
+            </button>
+          </div>
+        </div>
+
+        {formCheckResult && (
+          <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" /> {formCheckResult.exerciseName} — AI 動作修正建議
+              </span>
+              <span className="text-slate-400">{formCheckResult.createdAt}</span>
+            </div>
+            <div className="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">
+              {formCheckResult.text}
             </div>
           </div>
         )}
@@ -2612,10 +2649,6 @@ export default function App() {
     const needDeload = hasEnoughData && (avgFatigue >= 7 || avgRecovery <= 4);
 
     const runGeminiAnalysis = async () => {
-      if (!geminiApiKey.trim()) {
-        showToast('請先至「個人設定與隱私」填入 Gemini API Key', 'error');
-        return;
-      }
       setIsAnalyzing(true);
       try {
         const summary = workoutHistory.slice(0, 10).map(w =>
@@ -2661,7 +2694,7 @@ ${summary}
 
         <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-400" />
-          <span>{geminiApiKey.trim() ? '已設定 Gemini API 金鑰，可點擊右上角按鈕進行深度分析；下方為本地即時規則摘要。' : '目前為本地運動科學規則分析引擎（尚未設定 Gemini API Key，可至個人設定與隱私填寫）。'}</span>
+          <span>{geminiApiKey.trim() ? '已設定 Gemini API 金鑰，可點擊右上角按鈕進行深度分析；下方為本地即時規則摘要。' : '正式站已支援後端 AI 代理，點擊右上角按鈕即可免費使用深度分析；下方為本地即時規則摘要。'}</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-2">
@@ -2944,6 +2977,7 @@ ${summary}
       case 'progress': return renderProgressPage();
       case 'body': return renderBodyPage();
       case 'analysis': return renderAnalysisPage();
+      case 'formcheck': return renderFormCheckPage();
       case 'auth': return renderAuthPage();
       case 'settings': return renderSettingsPage();
       default: return renderLandingPage();
