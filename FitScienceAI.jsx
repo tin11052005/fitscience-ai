@@ -456,47 +456,83 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
       case 'lunge':
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
-            <line x1="25" y1="102" x2="195" y2="102" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            <g style={{ animation: `fsLungeBody ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              <circle cx="110" cy="18" r="9" fill="#e2e8f0" />
-              <line x1="110" y1="27" x2="110" y2="60" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              {/* 前腿 */}
-              <line x1="110" y1="60" x2="138" y2="68" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-              <line x1="138" y1="68" x2="138" y2="100" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
-              {/* 後腿 */}
-              <line x1="110" y1="60" x2="86" y2="82" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="86" y1="82" x2="66" y2="100" stroke="#818cf8" strokeWidth="5" strokeLinecap="round" />
+            <line x1="20" y1="102" x2="200" y2="102" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+            {/* 90 度輔助參考線 */}
+            <path d="M138 68 L138 80 L126 80" fill="none" stroke="#38bdf8" strokeWidth="1" strokeDasharray="2 2" opacity="0.5" />
+            <g style={{ animation: `fsLungeHip ${duration} ease-in-out infinite`, animationPlayState: playState }}>
+              {/* 軀幹與頭 */}
+              <circle cx="104" cy="18" r="8.5" fill="#e2e8f0" />
+              <line x1="104" y1="27" x2="104" y2="58" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
+              {/* 雙手叉腰 */}
+              <line x1="104" y1="36" x2="94" y2="48" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+              <line x1="94" y1="48" x2="104" y2="54" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+              {/* 前腿大腿：從髖連到固定前膝附近 */}
+              <line x1="104" y1="58" x2="138" y2="68" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
+              {/* 後腿大腿：從髖往下沉 */}
+              <line x1="104" y1="58" x2="86" y2="86" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            <text x="110" y="116" textAnchor="middle" fill="#64748b" fontSize="9">前後膝蓋約呈 90 度，軀幹保持直立</text>
+            {/* 前腳掌與小腿（踩穩地面） */}
+            <line x1="138" y1="68" x2="138" y2="100" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" style={{ animation: `fsLungeFrontShin ${duration} ease-in-out infinite`, animationPlayState: playState }} />
+            <line x1="135" y1="100" x2="152" y2="100" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
+            {/* 後腳小腿與腳尖 */}
+            <line x1="86" y1="86" x2="62" y2="100" stroke="#818cf8" strokeWidth="5" strokeLinecap="round" style={{ animation: `fsLungeBackShin ${duration} ease-in-out infinite`, animationPlayState: playState }} />
+            <circle cx="62" cy="99" r="3" fill="#cbd5e1" />
+            <text x="148" y="64" fill="#38bdf8" fontSize="8">90°</text>
+            <text x="110" y="116" textAnchor="middle" fill="#64748b" fontSize="9">身體垂直下沉，前後膝蓋皆約呈 90 度</text>
           </svg>
         );
       case 'mountain_climber':
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="98" x2="205" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+            {/* 穩定高棒式上半身 */}
             <line x1="72" y1="54" x2="72" y2="96" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
-            <line x1="126" y1="74" x2="72" y2="54" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-            <circle cx="56" cy="48" r="9" fill="#e2e8f0" />
-            <g style={{ transformOrigin: '126px 74px', animation: `fsClimbLegA ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              <line x1="126" y1="74" x2="178" y2="94" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
+            <circle cx="72" cy="96" r="3" fill="#cbd5e1" />
+            <line x1="132" y1="70" x2="72" y2="54" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
+            <circle cx="56" cy="47" r="8.5" fill="#e2e8f0" />
+            {/* 左腿：從伸直拉到胸口 */}
+            <g style={{ animation: `fsClimbA ${duration} ease-in-out infinite`, animationPlayState: playState }}>
+              <line x1="132" y1="70" x2="178" y2="94" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            <g style={{ transformOrigin: '126px 74px', animation: `fsClimbLegB ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              <line x1="126" y1="74" x2="100" y2="86" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
+            {/* 右腿：反向交替 */}
+            <g style={{ animation: `fsClimbB ${duration} ease-in-out infinite`, animationPlayState: playState }}>
+              <line x1="132" y1="70" x2="104" y2="86" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            <text x="110" y="20" textAnchor="middle" fill="#64748b" fontSize="9">骨盆穩定，交替快速將膝蓋拉向胸口</text>
+            {/* 指示箭頭 */}
+            <path d="M126 88 L104 82" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="3 2" />
+            <text x="110" y="20" textAnchor="middle" fill="#64748b" fontSize="9">高棒式不翹臀，左右膝交替水平拉向胸口</text>
           </svg>
         );
       case 'burpee':
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
-            <line x1="20" y1="100" x2="200" y2="100" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            <g style={{ animation: `fsBurpee ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              <circle cx="110" cy="24" r="9" fill="#e2e8f0" />
-              <line x1="110" y1="33" x2="110" y2="66" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              <line x1="110" y1="66" x2="110" y2="98" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-              <line x1="110" y1="38" x2="110" y2="10" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="15" y1="98" x2="205" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+            {/* 步驟 1：下蹲撐地 */}
+            <g style={{ animation: `fsBurpeePhase1 ${duration} steps(1) infinite`, animationPlayState: playState }}>
+              <text x="110" y="18" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontWeight="bold">① 下蹲雙手撐地</text>
+              <circle cx="94" cy="48" r="8" fill="#e2e8f0" />
+              <line x1="94" y1="56" x2="114" y2="74" stroke="#34d399" strokeWidth="6.5" strokeLinecap="round" />
+              <line x1="114" y1="74" x2="104" y2="96" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
+              <line x1="94" y1="60" x2="88" y2="96" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
             </g>
-            <text x="110" y="116" textAnchor="middle" fill="#64748b" fontSize="9">下蹲撐地 → 後跨或後跳棒式 → 起身輕跳</text>
+            {/* 步驟 2：後跳成高棒式 */}
+            <g style={{ animation: `fsBurpeePhase2 ${duration} steps(1) infinite`, animationPlayState: playState }}>
+              <text x="110" y="18" textAnchor="middle" fill="#fbbf24" fontSize="9.5" fontWeight="bold">② 後跳/後跨成棒式</text>
+              <circle cx="56" cy="48" r="8" fill="#e2e8f0" />
+              <line x1="70" y1="56" x2="70" y2="96" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="70" y1="56" x2="128" y2="74" stroke="#34d399" strokeWidth="6.5" strokeLinecap="round" />
+              <line x1="128" y1="74" x2="178" y2="95" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
+            </g>
+            {/* 步驟 3：收腳起身向上跳 */}
+            <g style={{ animation: `fsBurpeePhase3 ${duration} steps(1) infinite`, animationPlayState: playState }}>
+              <text x="110" y="18" textAnchor="middle" fill="#34d399" fontSize="9.5" fontWeight="bold">③ 收腳起身向上輕跳</text>
+              <circle cx="110" cy="28" r="8" fill="#e2e8f0" />
+              <line x1="110" y1="36" x2="110" y2="66" stroke="#34d399" strokeWidth="6.5" strokeLinecap="round" />
+              <line x1="110" y1="66" x2="110" y2="90" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
+              <line x1="110" y1="40" x2="96" y2="20" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+              <line x1="110" y1="40" x2="124" y2="20" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+            </g>
+            <text x="110" y="114" textAnchor="middle" fill="#64748b" fontSize="8.5">初學者建議用「跨步退後」取代後跳，減少衝擊</text>
           </svg>
         );
       case 'bird_dog':
@@ -2959,38 +2995,38 @@ ${summary}
           0%, 100% { transform: rotate(-30deg); }
           50% { transform: rotate(24deg); }
         }
-        @keyframes fsJackArmL {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(130deg); }
+        @keyframes fsLungeHip {
+          0%, 100% { transform: translateY(-12px); }
+          50% { transform: translateY(4px); }
         }
-        @keyframes fsJackArmR {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-130deg); }
+        @keyframes fsLungeFrontShin {
+          0%, 100% { transform: scaleY(1.1); transform-origin: 138px 100px; }
+          50% { transform: scaleY(0.95); transform-origin: 138px 100px; }
         }
-        @keyframes fsJackLegL {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(20deg); }
+        @keyframes fsLungeBackShin {
+          0%, 100% { transform: translateY(-8px); }
+          50% { transform: translateY(2px); }
         }
-        @keyframes fsJackLegR {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-20deg); }
+        @keyframes fsClimbA {
+          0%, 100% { transform: translate(0px, 0px); }
+          50% { transform: translate(-42px, -8px); }
         }
-        @keyframes fsLungeBody {
-          0%, 100% { transform: translateY(-6px); }
-          50% { transform: translateY(6px); }
+        @keyframes fsClimbB {
+          0%, 100% { transform: translate(0px, 0px); }
+          50% { transform: translate(42px, 8px); }
         }
-        @keyframes fsClimbLegA {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(45deg); }
+        @keyframes fsBurpeePhase1 {
+          0%, 32% { opacity: 1; }
+          33%, 100% { opacity: 0; }
         }
-        @keyframes fsClimbLegB {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-45deg); }
+        @keyframes fsBurpeePhase2 {
+          0%, 32% { opacity: 0; }
+          33%, 65% { opacity: 1; }
+          66%, 100% { opacity: 0; }
         }
-        @keyframes fsBurpee {
-          0%, 100% { transform: translateY(-4px); }
-          45% { transform: translateY(20px) scaleY(0.8); }
-          65% { transform: translateY(28px) scaleY(0.65); }
+        @keyframes fsBurpeePhase3 {
+          0%, 65% { opacity: 0; }
+          66%, 100% { opacity: 1; }
         }
         @keyframes fsBirdArm {
           0%, 100% { transform: rotate(0deg); }
