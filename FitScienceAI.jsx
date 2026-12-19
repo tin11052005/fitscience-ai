@@ -3057,16 +3057,16 @@ ${summary}
         }
         main .bg-\\[\\#0F172A\\],
         main .bg-\\[\\#0F172A\\]\\/90 {
-          background-color: rgba(255, 255, 255, 0.92) !important;
-          border-color: #e2e8f0 !important;
-          box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+          background-color: rgba(255, 255, 255, 0.96) !important;
+          border-color: #cbd5e1 !important;
+          box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.1);
         }
         main .bg-slate-900,
         main .bg-slate-900\\/70,
         main .bg-slate-900\\/80,
         main .bg-slate-950\\/60,
         main .bg-slate-950\\/70 {
-          background-color: rgba(248, 250, 252, 0.95) !important;
+          background-color: #f8fafc !important;
           border-color: #e2e8f0 !important;
         }
         main .text-white {
@@ -3074,10 +3074,67 @@ ${summary}
         }
         main .text-slate-200,
         main .text-slate-300 {
-          color: #334155 !important;
+          color: #1e293b !important;
         }
         main .text-slate-400 {
+          color: #475569 !important;
+        }
+        main .text-slate-500 {
           color: #64748b !important;
+        }
+        /* 提升彩色強調文字與提示框在淺色背景上的對比度 */
+        main .text-sky-200,
+        main .text-sky-300,
+        main .text-sky-400 {
+          color: #0369a1 !important;
+        }
+        main .text-emerald-200,
+        main .text-emerald-300,
+        main .text-emerald-400 {
+          color: #047857 !important;
+        }
+        main .text-amber-200,
+        main .text-amber-300,
+        main .text-amber-400 {
+          color: #b45309 !important;
+        }
+        main .text-red-200,
+        main .text-red-300,
+        main .text-red-400 {
+          color: #b91c1c !important;
+        }
+        /* 提升提示框背景的辨識度 */
+        main .bg-sky-500\\/10 {
+          background-color: #e0f2fe !important;
+          border-color: #7dd3fc !important;
+        }
+        main .bg-amber-500\\/10 {
+          background-color: #fef3c7 !important;
+          border-color: #fcd34d !important;
+        }
+        main .bg-emerald-950\\/30 {
+          background-color: #ecfdf5 !important;
+          border-color: #6ee7b7 !important;
+        }
+        main .bg-red-500\\/10,
+        main .bg-red-950\\/60 {
+          background-color: #fee2e2 !important;
+          border-color: #fca5a5 !important;
+        }
+        /* 修正深色按鈕在淺色背景下的視覺與文字對比 */
+        main button.bg-slate-800 {
+          background-color: #e2e8f0 !important;
+          color: #1e293b !important;
+          border-color: #cbd5e1 !important;
+        }
+        main button.bg-slate-800:hover {
+          background-color: #cbd5e1 !important;
+        }
+        /* 保留動作示範黑底視窗內控制按鈕的清楚對比 */
+        main .bg-slate-950\\/90 button {
+          color: #f8fafc !important;
+          background-color: rgba(15, 23, 42, 0.9) !important;
+          border-color: #475569 !important;
         }
         main input,
         main select,
