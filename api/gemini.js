@@ -9,24 +9,74 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-    const prompt = body?.prompt?.trim();
+    let body = req.body;
+    if (typeof body === "string") {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        return res.status(400).json({ error: "請求內容不是合法的 JSON" });
+      }
+    }
+    body = body && typeof body === "object" ? body : {};
+
+    const extractedFromContents = Array.isArray(body.contents)
+      ? body.contents
+          .flatMap((item) => item?.parts || [])
+          .map((part) => (typeof part === "string" ? part : part?.text || ""))
+          .filter(Boolean)
+          .join("\n")
+      : "";
+
+    const extractedFromMessages = Array.isArray(body.messages)
+      ? body.messages
+          .map((m) =>
+            typeof m?.content === "string"
+              ? m.content
+              : Array.isArray(m?.parts)
+              ? m.parts
+                  .map((p) => (typeof p === "string" ? p : p?.text || ""))
+                  .join("")
+              : ""
+          )
+          .filter(Boolean)
+          .join("\n")
+      : "";
+
+    const prompt = String(
+      body.prompt ??
+        body.text ??
+        body.input ??
+        body.question ??
+        extractedFromContents ??
+        extractedFromMessages ??
+        ""
+    ).trim();
 
     if (!prompt) {
       return res.status(400).json({ error: "缺少 prompt 內容" });
     }
 
-    const model = body?.model?.trim() || "gemini-2.5-flash";
+    const model = String(body.model || "gemini-2.5-flash").trim();
+    const systemInstruction = String(body.systemInstruction || "").trim();
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+    };
+
+    if (systemInstruction) {
+      payload.systemInstruction = {
+        parts: [{ text: systemInstruction }],
+      };
+    }
+
     const geminiRes = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-      }),
+      body: JSON.stringify(payload),
     });
 
     const rawText = await geminiRes.text();
