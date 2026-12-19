@@ -260,6 +260,88 @@ const SKILL_LADDERS = [
 ];
 
 // ==========================================
+// 1.2 溫潤手繪風運動小插圖（降低 AI 感，增添生活與健康氛圍）
+// ==========================================
+const HeroWellnessIllustration = () => (
+  <svg viewBox="0 0 260 175" className="w-full h-auto" fill="none" aria-hidden="true">
+    {/* 柔和太陽與雲朵 */}
+    <circle cx="204" cy="44" r="24" fill="#FEF3C7" />
+    <circle cx="204" cy="44" r="16" fill="#FDE68A" />
+    <path d="M36 52 H78 C84 52 88 47 86 42 C84 37 78 36 74 38 C71 31 61 30 56 36 C50 34 43 38 43 44 C38 44 36 48 36 52 Z" fill="#FFFFFF" fillOpacity="0.9" />
+    {/* 地面與瑜伽墊 */}
+    <ellipse cx="130" cy="148" rx="108" ry="12" fill="#CCFBF1" fillOpacity="0.7" />
+    <rect x="64" y="138" width="128" height="10" rx="5" fill="#14B8A6" />
+    {/* 背景小植栽 */}
+    <path d="M44 142 C44 126 30 120 26 110 C38 112 46 122 48 134" fill="#86EFAC" />
+    <path d="M48 142 C48 122 60 112 66 104 C62 118 54 128 50 142" fill="#4ADE80" />
+    <rect x="38" y="138" width="18" height="12" rx="3" fill="#FDBA74" />
+    {/* 正在伸展微笑的運動人物 */}
+    <circle cx="128" cy="64" r="13" fill="#FDE68A" stroke="#334155" strokeWidth="2.5" />
+    {/* 髮帶 */}
+    <path d="M116 58 Q128 52 140 58" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
+    {/* 微笑 */}
+    <path d="M124 67 Q128 71 132 67" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+    {/* 身體與衣服 */}
+    <path d="M118 82 C122 78 134 78 138 82 L144 114 H112 Z" fill="#38BDF8" stroke="#334155" strokeWidth="2.5" strokeLinejoin="round" />
+    {/* 雙臂向上開展 */}
+    <path d="M118 84 L94 60 L102 44" stroke="#334155" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M138 84 L162 60 L154 44" stroke="#334155" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    {/* 雙腿盤坐 */}
+    <path d="M116 114 L94 134 L126 134" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M140 114 L162 134 L130 134" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+    {/* 水壺 */}
+    <rect x="196" y="114" width="16" height="30" rx="5" fill="#FFFFFF" stroke="#0EA5E9" strokeWidth="2" />
+    <rect x="200" y="108" width="8" height="6" rx="2" fill="#0EA5E9" />
+  </svg>
+);
+
+const GoalMiniIllustration = ({ goalId }) => {
+  if (goalId === 'strength') {
+    return (
+      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
+        <line x1="8" y1="36" x2="72" y2="36" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="22" cy="14" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
+        <path d="M26 18 L54 28" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
+        <path d="M28 19 L28 35" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+        <path d="M54 28 L66 35" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (goalId === 'calisthenics') {
+    return (
+      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
+        <line x1="8" y1="38" x2="72" y2="38" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="40" cy="10" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
+        <path d="M40 16 V28" stroke="#10B981" strokeWidth="4" strokeLinecap="round" />
+        <path d="M28 20 H52" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M40 28 L34 38" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+        <path d="M40 28 L52 28 L52 34" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (goalId === 'physique') {
+    return (
+      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
+        <line x1="8" y1="38" x2="72" y2="38" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="42" cy="10" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
+        <path d="M41 15 L36 26" stroke="#6366F1" strokeWidth="4" strokeLinecap="round" />
+        <path d="M39 18 L50 20" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M36 26 L46 31 L42 38" stroke="#334155" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M36 26 L26 32 L22 38" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
+      <circle cx="40" cy="22" r="16" fill="#FEF3C7" />
+      <path d="M28 24 C32 14 48 14 52 24" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="40" cy="22" r="4" fill="#F59E0B" />
+      <path d="M40 6 V11 M40 33 V38 M24 22 H29 M51 22 H56" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+// ==========================================
 // 1.5 內建純徒手動作示範動畫元件（SVG + CSS Keyframes）
 // ==========================================
 const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
@@ -1265,10 +1347,38 @@ export default function App() {
   // 頁面 1：首頁
   const renderLandingPage = () => {
     const goalMeta = {
-      strength: { icon: Dumbbell, tag: '基礎肌力', bg: 'from-sky-500/15 to-slate-900' },
-      calisthenics: { icon: Award, tag: '動作進階', bg: 'from-emerald-500/15 to-slate-900' },
-      physique: { icon: Flame, tag: '線條雕塑', bg: 'from-indigo-500/15 to-slate-900' },
-      total: { icon: Target, tag: '全面平衡', bg: 'from-amber-500/15 to-slate-900' }
+      strength: {
+        icon: Dumbbell,
+        tag: '基礎肌力',
+        bg: 'from-sky-100 via-sky-50 to-white',
+        border: 'border-sky-200 hover:border-sky-400',
+        tagBg: 'bg-sky-200/70 border-sky-300',
+        textColor: 'text-sky-700'
+      },
+      calisthenics: {
+        icon: Award,
+        tag: '動作進階',
+        bg: 'from-emerald-100 via-emerald-50 to-white',
+        border: 'border-emerald-200 hover:border-emerald-400',
+        tagBg: 'bg-emerald-200/70 border-emerald-300',
+        textColor: 'text-emerald-700'
+      },
+      physique: {
+        icon: Flame,
+        tag: '線條雕塑',
+        bg: 'from-indigo-100 via-indigo-50 to-white',
+        border: 'border-indigo-200 hover:border-indigo-400',
+        tagBg: 'bg-indigo-200/70 border-indigo-300',
+        textColor: 'text-indigo-700'
+      },
+      total: {
+        icon: Target,
+        tag: '全面平衡',
+        bg: 'from-amber-100 via-amber-50 to-white',
+        border: 'border-amber-200 hover:border-amber-400',
+        tagBg: 'bg-amber-200/70 border-amber-300',
+        textColor: 'text-amber-700'
+      }
     };
 
     const workflowSteps = [
@@ -1279,44 +1389,44 @@ export default function App() {
     ];
 
     const platformFeatures = [
-      { title: '六大體適能評估', desc: '涵蓋心肺、肌力、肌耐力、核心、柔軟度與平衡，允許跳過不適合的項目。', icon: HeartPulse, accent: 'text-sky-400', page: 'assessment' },
-      { title: '100% 純徒手動作庫', desc: '完全不依賴啞鈴、槓鈴或單槓，並誠實標示背部拉力訓練限制與進退階變化。', icon: BookOpen, accent: 'text-emerald-400', page: 'exercises' },
-      { title: '科學化課表與播放器', desc: '內建簡化版動作切換、組間倒數計時器與 RPE 自覺用力打卡紀錄。', icon: Clock, accent: 'text-indigo-400', page: 'planner' },
-      { title: '身體組成與體態追蹤', desc: '追蹤體重、體脂與圍度折線圖，私人照片僅於本機預覽保障隱私。', icon: Scale, accent: 'text-amber-400', page: 'body' },
-      { title: '徒手技巧階梯系統', desc: '將伏地挺身、深蹲與核心拆分明確的完成標準，重視動作品質優先。', icon: Award, accent: 'text-cyan-400', page: 'progress' },
-      { title: 'AI 訓練回饋分析', desc: '依實際儲存的紀錄分析訓練量與疲勞恢復，不捏造不存在的進步數據。', icon: LineChartIcon, accent: 'text-emerald-300', page: 'analysis' }
+      { title: '六大體適能評估', desc: '涵蓋心肺、肌力、肌耐力、核心、柔軟度與平衡，允許跳過不適合的項目。', icon: HeartPulse, accent: 'text-sky-600', page: 'assessment' },
+      { title: '100% 純徒手動作庫', desc: '完全不依賴啞鈴、槓鈴或單槓，並誠實標示背部拉力訓練限制與進退階變化。', icon: BookOpen, accent: 'text-emerald-600', page: 'exercises' },
+      { title: '科學化課表與播放器', desc: '內建簡化版動作切換、組間倒數計時器與 RPE 自覺用力打卡紀錄。', icon: Clock, accent: 'text-indigo-600', page: 'planner' },
+      { title: '身體組成與體態追蹤', desc: '追蹤體重、體脂與圍度折線圖，私人照片僅於本機預覽保障隱私。', icon: Scale, accent: 'text-amber-600', page: 'body' },
+      { title: '徒手技巧階梯系統', desc: '將伏地挺身、深蹲與核心拆分明確的完成標準，重視動作品質優先。', icon: Award, accent: 'text-cyan-600', page: 'progress' },
+      { title: 'AI 訓練回饋分析', desc: '依實際儲存的紀錄分析訓練量與疲勞恢復，不捏造不存在的進步數據。', icon: LineChartIcon, accent: 'text-emerald-600', page: 'analysis' }
     ];
 
     return (
       <div className="space-y-8 pb-6">
         {/* Hero Section */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#0B1933] to-[#06202B] border border-slate-800 p-5 sm:p-7 lg:p-9">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50 via-white to-emerald-50 border border-sky-200/80 shadow-sm p-5 sm:p-7 lg:p-9">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-700 text-xs font-medium">
                 <Zap className="w-3.5 h-3.5" />
                 純徒手訓練 × 運動科學 × AI 個人化
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-slate-900">
                 FitScience AI
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400 mt-1 text-xl sm:text-3xl">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-emerald-600 mt-1 text-xl sm:text-3xl">
                   Train Better. Move Better. Become Better.
                 </span>
               </h1>
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 「不只是追求更好的體態，而是讓自己成為更好的運動者。」結合六大體適能評估、純徒手動作庫與 AI 科學化課表，打造安全且可持續成長的訓練系統。
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
                   onClick={() => setCurrentPage('dashboard')}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition shadow-lg shadow-emerald-900/30"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-600 hover:to-emerald-600 text-white font-bold text-sm flex items-center gap-2 transition shadow-md shadow-sky-200/70"
                 >
                   開始使用成長中心
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setCurrentPage('assessment')}
-                  className="px-5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-sm transition shadow-sm"
                 >
                   先做體適能評估
                 </button>
@@ -1324,33 +1434,33 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/90 space-y-1">
-                <div className="flex items-center justify-between text-sky-400">
+              <div className="p-4 rounded-2xl bg-white/90 border border-sky-100 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-sky-600">
                   <Target className="w-4 h-4" />
-                  <span className="text-[10px] font-medium text-slate-400">核心面向</span>
+                  <span className="text-[10px] font-medium text-slate-500">核心面向</span>
                 </div>
-                <div className="text-2xl font-extrabold text-white">6 大</div>
-                <div className="text-[11px] text-slate-400">體適能基準評估</div>
+                <div className="text-2xl font-extrabold text-slate-900">6 大</div>
+                <div className="text-[11px] text-slate-500">體適能基準評估</div>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/90 space-y-1">
-                <div className="flex items-center justify-between text-emerald-400">
+              <div className="p-4 rounded-2xl bg-white/90 border border-emerald-100 shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-emerald-600">
                   <Dumbbell className="w-4 h-4" />
-                  <span className="text-[10px] font-medium text-slate-400">器材需求</span>
+                  <span className="text-[10px] font-medium text-slate-500">器材需求</span>
                 </div>
-                <div className="text-2xl font-extrabold text-white">0 器材</div>
-                <div className="text-[11px] text-slate-400">100% 純徒手動作</div>
+                <div className="text-2xl font-extrabold text-slate-900">0 器材</div>
+                <div className="text-[11px] text-slate-500">100% 純徒手動作</div>
               </div>
-              <div className="col-span-2 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/90 flex items-center justify-between gap-3">
+              <div className="col-span-2 p-4 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-[11px] text-slate-400">您的目前訓練紀錄</div>
-                  <div className="text-lg font-bold text-white">
+                  <div className="text-[11px] text-slate-500">您的目前訓練紀錄</div>
+                  <div className="text-lg font-bold text-slate-900">
                     {weeklyStats.count} 次 · {weeklyStats.totalMin} 分鐘
                   </div>
-                  <div className="text-[11px] text-emerald-400">達成率 {weeklyStats.completionRate}%</div>
+                  <div className="text-[11px] text-emerald-600 font-semibold">達成率 {weeklyStats.completionRate}%</div>
                 </div>
-                <svg className="w-20 h-12 shrink-0 text-emerald-400" viewBox="0 0 80 48" fill="none" aria-hidden="true">
+                <svg className="w-20 h-12 shrink-0 text-emerald-500" viewBox="0 0 80 48" fill="none" aria-hidden="true">
                   <path d="M2 30 H16 L24 14 L34 38 L44 8 L54 32 L62 24 H78" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M2 30 H16 L24 14 L34 38 L44 8 L54 32 L62 24 H78" stroke="#38bdf8" strokeWidth="1" strokeOpacity="0.4" transform="translate(0, 4)" />
+                  <path d="M2 30 H16 L24 14 L34 38 L44 8 L54 32 L62 24 H78" stroke="#0284c7" strokeWidth="1" strokeOpacity="0.35" transform="translate(0, 4)" />
                 </svg>
               </div>
             </div>
@@ -1360,60 +1470,67 @@ export default function App() {
         {/* 使用流程 */}
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-white">四步驟開始你的運動科學訓練</h2>
-            <p className="text-xs sm:text-sm text-slate-400">循序漸進建立動作品質、追蹤數據並持續調整課表。</p>
+            <h2 className="text-xl font-bold text-slate-900">四步驟開始你的運動科學訓練</h2>
+            <p className="text-xs sm:text-sm text-slate-500">循序漸進建立動作品質、追蹤數據並持續調整課表。</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {workflowSteps.map((s, idx) => (
               <button
                 key={s.step}
                 onClick={() => setCurrentPage(s.page)}
-                className="relative text-left p-4 rounded-2xl bg-[#0F172A] border border-slate-800 hover:border-sky-500/60 transition group space-y-2.5"
+                className="relative text-left p-4 rounded-2xl bg-white/90 border border-slate-200 hover:border-sky-400 shadow-sm transition group space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-emerald-500/20 border border-sky-500/30 flex items-center justify-center text-sky-300">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-100 to-emerald-100 border border-sky-200/80 flex items-center justify-center text-sky-600">
                     <s.icon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-mono font-bold text-slate-500 group-hover:text-emerald-400 transition">
+                  <span className="text-xs font-mono font-bold text-slate-400 group-hover:text-emerald-600 transition">
                     STEP {s.step}
                   </span>
                 </div>
-                <div className="font-bold text-white flex items-center gap-1.5">
+                <div className="font-bold text-slate-900 flex items-center gap-1.5">
                   {s.title}
-                  {idx < workflowSteps.length - 1 && <ArrowRight className="w-3.5 h-3.5 text-slate-600 hidden lg:inline" />}
+                  {idx < workflowSteps.length - 1 && <ArrowRight className="w-3.5 h-3.5 text-slate-400 hidden lg:inline" />}
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">{s.desc}</p>
+                <p className="text-xs text-slate-600 leading-relaxed">{s.desc}</p>
               </button>
             ))}
           </div>
         </section>
 
-        {/* 四大訓練方向 */}
+        {/* 四大訓練方向（明亮粉彩漸層） */}
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-white">四大訓練方向</h2>
-            <p className="text-xs sm:text-sm text-slate-400">支援同時設定主要目標與次要目標，系統會整合為單一份合理的每週課表。</p>
+            <h2 className="text-xl font-bold text-slate-900">四大訓練方向</h2>
+            <p className="text-xs sm:text-sm text-slate-500">支援同時設定主要目標與次要目標，系統會整合為單一份合理的每週課表。</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {TRAINING_GOALS.map(goal => {
-              const meta = goalMeta[goal.id] || { icon: Target, tag: '核心目標', bg: 'from-sky-500/15 to-slate-900' };
+              const meta = goalMeta[goal.id] || {
+                icon: Target,
+                tag: '核心目標',
+                bg: 'from-sky-100 via-sky-50 to-white',
+                border: 'border-sky-200 hover:border-sky-400',
+                tagBg: 'bg-sky-200/70 border-sky-300',
+                textColor: 'text-sky-700'
+              };
               const Icon = meta.icon;
               return (
-                <div key={goal.id} className={`p-5 rounded-2xl bg-gradient-to-br ${meta.bg} border border-slate-800 hover:border-slate-600 transition flex flex-col justify-between gap-4`}>
+                <div key={goal.id} className={`p-5 rounded-2xl bg-gradient-to-br ${meta.bg} border ${meta.border} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4`}>
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center border border-slate-700/80 bg-slate-950/60" style={{ color: goal.color }}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center border border-white bg-white/90 shadow-sm ${meta.textColor}`}>
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-950/70 border border-slate-700/70" style={{ color: goal.color }}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${meta.tagBg} ${meta.textColor}`}>
                         {meta.tag}
                       </span>
                     </div>
                     <div>
-                      <h3 className="font-bold text-base text-white">{goal.title}</h3>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">{goal.en}</p>
+                      <h3 className="font-bold text-base text-slate-900">{goal.title}</h3>
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">{goal.en}</p>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{goal.desc}</p>
+                    <p className="text-xs text-slate-600 leading-relaxed">{goal.desc}</p>
                   </div>
                   <button
                     onClick={() => {
@@ -1421,7 +1538,7 @@ export default function App() {
                       setCurrentPage('profile');
                       showToast(`已將「${goal.title}」設為主要目標`, 'success');
                     }}
-                    className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 pt-1"
+                    className={`text-xs font-bold flex items-center gap-1 pt-1 hover:opacity-80 transition ${meta.textColor}`}
                   >
                     設為主要目標 <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -1434,18 +1551,18 @@ export default function App() {
         {/* 平台核心功能 */}
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-white">平台核心功能</h2>
-            <p className="text-xs sm:text-sm text-slate-400">快速了解 FitScience AI 如何協助你科學化管理每次訓練與體態變化。</p>
+            <h2 className="text-xl font-bold text-slate-900">平台核心功能</h2>
+            <p className="text-xs sm:text-sm text-slate-500">快速了解 FitScience AI 如何協助你科學化管理每次訓練與體態變化。</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {platformFeatures.map(f => (
-              <div key={f.title} className="p-5 rounded-2xl bg-[#0F172A]/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between gap-3">
+              <div key={f.title} className="p-5 rounded-2xl bg-white/90 border border-slate-200 hover:border-sky-300 shadow-sm transition flex flex-col justify-between gap-3">
                 <div className="space-y-2">
                   <f.icon className={`w-5 h-5 ${f.accent}`} />
-                  <h3 className="font-bold text-sm text-white">{f.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
+                  <h3 className="font-bold text-sm text-slate-900">{f.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
                 </div>
-                <button onClick={() => setCurrentPage(f.page)} className="self-start text-xs text-sky-400 hover:text-sky-300 font-medium flex items-center gap-1">
+                <button onClick={() => setCurrentPage(f.page)} className="self-start text-xs text-sky-600 hover:text-sky-700 font-semibold flex items-center gap-1">
                   立即前往 <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -2002,10 +2119,12 @@ export default function App() {
       </div>
 
       {!workoutPlan ? (
-        <div className="p-8 rounded-2xl bg-[#0F172A] border border-slate-800 text-center space-y-3">
-          <Sparkles className="w-10 h-10 text-emerald-400 mx-auto" />
-          <div className="font-bold text-white">尚未產生課表</div>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">點擊右上角「立即產生每週課表」，系統將依據您的主要目標（{TRAINING_GOALS.find(g => g.id === profile.primaryGoal)?.title}）、每週 {profile.daysPerWeek} 天與單次 {profile.minutesPerSession} 分鐘規劃課表。</p>
+        <div className="p-8 rounded-2xl bg-white/85 border border-slate-200 shadow-sm text-center space-y-3">
+          <div className="w-40 mx-auto">
+            <HeroWellnessIllustration />
+          </div>
+          <div className="font-bold text-slate-800">尚未產生課表</div>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">點擊右上角「立即產生每週課表」，系統將依據您的主要目標（{TRAINING_GOALS.find(g => g.id === profile.primaryGoal)?.title}）、每週 {profile.daysPerWeek} 天與單次 {profile.minutesPerSession} 分鐘規劃課表。</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -2835,40 +2954,40 @@ ${summary}
   // 4. 整體響應式版面（手機頂部列 + 抽屜 + 桌面側邊欄）
   // ==========================================
   return (
-    <div className="min-h-screen w-full bg-[#060B17] text-slate-100 flex flex-col lg:flex-row overflow-x-hidden">
+    <div className="min-h-screen w-full bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-800 flex flex-col lg:flex-row overflow-x-hidden">
       {/* 手機版頂部導覽列 */}
-      <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-[#0F172A]/95 backdrop-blur border-b border-slate-800 flex items-center justify-between">
-        <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 font-extrabold text-lg tracking-tight">
-          <Activity className="w-5 h-5 text-emerald-400" />
-          FitScience <span className="text-sky-400">AI</span>
+      <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between">
+        <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 font-extrabold text-lg tracking-tight text-slate-900">
+          <Activity className="w-5 h-5 text-emerald-500" />
+          FitScience <span className="text-sky-600">AI</span>
         </button>
-        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-xl bg-slate-800/80 text-white" aria-label="切換選單">
+        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-xl bg-slate-100 text-slate-700" aria-label="切換選單">
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </header>
 
       {/* 手機版抽屜選單 */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-black/70 pt-14" onClick={() => setMobileMenuOpen(false)}>
-          <div className="bg-[#0F172A] border-b border-slate-800 p-4 space-y-4 max-h-[82vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="lg:hidden fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-[1px] pt-14" onClick={() => setMobileMenuOpen(false)}>
+          <div className="bg-white border-b border-slate-200 shadow-lg p-4 space-y-4 max-h-[82vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             {navGroups.map(group => (
               <div key={group.title} className="space-y-1">
-                <div className="px-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">{group.title}</div>
+                <div className="px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">{group.title}</div>
                 {group.items.map(item => (
                   <button
                     key={item.id}
                     onClick={() => { setCurrentPage(item.id); setMobileMenuOpen(false); }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${currentPage === item.id ? 'bg-sky-500/20 text-sky-300 font-bold' : 'text-slate-300 hover:bg-slate-800/70'}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${currentPage === item.id ? 'bg-sky-100 text-sky-700 font-bold' : 'text-slate-600 hover:bg-slate-100'}`}
                   >
                     <item.icon className="w-4 h-4 shrink-0" /> {item.label}
                   </button>
                 ))}
               </div>
             ))}
-            <div className="pt-2 border-t border-slate-800 space-y-1">
+            <div className="pt-2 border-t border-slate-200 space-y-1">
               <button
                 onClick={() => { setCurrentPage('settings'); setMobileMenuOpen(false); }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm ${currentPage === 'settings' ? 'bg-sky-500/20 text-sky-300 font-bold' : 'text-slate-400 hover:bg-slate-800/70'}`}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm ${currentPage === 'settings' ? 'bg-sky-100 text-sky-700 font-bold' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 <Settings className="w-4 h-4 shrink-0" /> 個人設定與隱私
               </button>
@@ -2878,21 +2997,21 @@ ${summary}
       )}
 
       {/* 桌面版側邊欄（五大分組） */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-[#0F172A] border-r border-slate-800 p-4 sticky top-0 h-screen">
-        <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 px-2 py-3 mb-3 font-extrabold text-xl tracking-tight">
-          <Activity className="w-6 h-6 text-emerald-400" />
-          FitScience <span className="text-sky-400">AI</span>
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white/85 backdrop-blur border-r border-slate-200/80 p-4 sticky top-0 h-screen">
+        <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 px-2 py-3 mb-3 font-extrabold text-xl tracking-tight text-slate-900">
+          <Activity className="w-6 h-6 text-emerald-500" />
+          FitScience <span className="text-sky-600">AI</span>
         </button>
 
         <nav className="flex-1 space-y-4 overflow-y-auto pr-1">
           {navGroups.map(group => (
             <div key={group.title} className="space-y-1">
-              <div className="px-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">{group.title}</div>
+              <div className="px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">{group.title}</div>
               {group.items.map(item => (
                 <button
                   key={item.id}
                   onClick={() => setCurrentPage(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition ${currentPage === item.id ? 'bg-sky-500/15 text-sky-300 font-bold' : 'text-slate-400 hover:bg-slate-800/70 hover:text-white'}`}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition ${currentPage === item.id ? 'bg-sky-100 text-sky-700 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
                 >
                   <item.icon className="w-4 h-4 shrink-0" /> {item.label}
                 </button>
@@ -2901,22 +3020,22 @@ ${summary}
           ))}
         </nav>
 
-        <div className="pt-3 mt-2 border-t border-slate-800 space-y-2">
+        <div className="pt-3 mt-2 border-t border-slate-200 space-y-2">
           <button
             onClick={() => setCurrentPage('settings')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition ${currentPage === 'settings' ? 'bg-sky-500/15 text-sky-300 font-bold' : 'text-slate-400 hover:bg-slate-800/70 hover:text-white'}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition ${currentPage === 'settings' ? 'bg-sky-100 text-sky-700 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
           >
             <Settings className="w-4 h-4 shrink-0" /> 個人設定與隱私
           </button>
           {user ? (
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs text-slate-700"
             >
               <LogOut className="w-3.5 h-3.5" /> 登出（{user.name}）
             </button>
           ) : (
-            <button onClick={() => setCurrentPage('auth')} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs">
+            <button onClick={() => setCurrentPage('auth')} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white font-bold text-xs shadow-sm">
               登入 / 註冊帳號
             </button>
           )}
@@ -2930,6 +3049,47 @@ ${summary}
 
       {/* 全域動作示範動畫樣式 */}
       <style>{`
+        /* 明亮晨光主題：讓原本深色卡片與文字在淺色背景上維持舒適高對比 */
+        main section[class*="rounded-3xl"] {
+          background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 55%, #fef9c3 100%) !important;
+          border-color: #bae6fd !important;
+          box-shadow: 0 12px 32px -12px rgba(14, 165, 233, 0.16);
+        }
+        main .bg-\\[\\#0F172A\\],
+        main .bg-\\[\\#0F172A\\]\\/90 {
+          background-color: rgba(255, 255, 255, 0.92) !important;
+          border-color: #e2e8f0 !important;
+          box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+        }
+        main .bg-slate-900,
+        main .bg-slate-900\\/70,
+        main .bg-slate-900\\/80,
+        main .bg-slate-950\\/60,
+        main .bg-slate-950\\/70 {
+          background-color: rgba(248, 250, 252, 0.95) !important;
+          border-color: #e2e8f0 !important;
+        }
+        main .text-white {
+          color: #0f172a !important;
+        }
+        main .text-slate-200,
+        main .text-slate-300 {
+          color: #334155 !important;
+        }
+        main .text-slate-400 {
+          color: #64748b !important;
+        }
+        main input,
+        main select,
+        main textarea {
+          background-color: #ffffff !important;
+          color: #0f172a !important;
+          border-color: #cbd5e1 !important;
+        }
+        main .bg-gradient-to-r.from-sky-500.to-emerald-500 {
+          color: #ffffff !important;
+          box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.45);
+        }
         @keyframes fsPushup {
           0%, 100% { transform: rotate(0deg); }
           50% { transform: rotate(-16deg); }
