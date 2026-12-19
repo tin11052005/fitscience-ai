@@ -4,17 +4,17 @@ import {
   Calendar, TrendingUp, Scale, LineChart as LineChartIcon, Settings, LogOut,
   Menu, X, ArrowRight, ChevronRight, Zap, Dumbbell, Award, Flame, Target,
   Clock, CheckCircle2, Search, ShieldCheck, AlertTriangle, Plus, Trash2,
-  Pause, RotateCcw, Upload, Eye, Info, Lock, Check, Video, Camera
+  Pause, RotateCcw, Upload, Eye, Info, Lock, Check, Video, Camera,
+  Volume2, VolumeX
 } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, BarChart, Bar
+  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
 
 // ==========================================
 // 1. 系統預設連線與運動科學靜態資料庫
 // ==========================================
-// 同時相容 Gemini 預覽環境與 Vite / Vercel 環境變數
 const readEnv = (key, fallback = '') => {
   try {
     return (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env[key]) || fallback;
@@ -30,6 +30,13 @@ const TRAINING_GOALS = [
   { id: 'calisthenics', title: '徒手技巧進階', en: 'Calisthenics Skill', desc: '以動作品質為核心，循序解鎖高難度自身體重控制技巧。', color: '#34d399' },
   { id: 'physique', title: '健康體態雕塑', en: 'Body Recomposition', desc: '結合全身性肌耐力與心肺訓練，維持規律活動量與身體線條。', color: '#818cf8' },
   { id: 'total', title: '全面體適能平衡', en: 'Total Fitness', desc: '均衡提升心肺耐力、肌力、核心穩定、柔軟度與平衡協調。', color: '#fbbf24' }
+];
+
+const ADJUST_REASONS = [
+  { id: 'tired', label: '太累 / 體力不足', note: '已降為 2 組並延長休息 +15s' },
+  { id: 'hard', label: '動作太難', note: '已切換為友善簡化版動作' },
+  { id: 'time', label: '時間不夠', note: '已精簡為 2 組快速完成版' },
+  { id: 'discomfort', label: '關節微不適', note: '已暫緩強度，建議改做無痛範圍' }
 ];
 
 const EXERCISE_CATEGORIES = ['全部', '上肢推', '下肢', '背部啟動', '核心', '心肺', '活動度', '平衡'];
@@ -260,86 +267,30 @@ const SKILL_LADDERS = [
 ];
 
 // ==========================================
-// 1.2 溫潤手繪風運動小插圖（降低 AI 感，增添生活與健康氛圍）
+// 1.2 溫潤手繪風運動小插圖
 // ==========================================
 const HeroWellnessIllustration = () => (
   <svg viewBox="0 0 260 175" className="w-full h-auto" fill="none" aria-hidden="true">
-    {/* 柔和太陽與雲朵 */}
     <circle cx="204" cy="44" r="24" fill="#FEF3C7" />
     <circle cx="204" cy="44" r="16" fill="#FDE68A" />
     <path d="M36 52 H78 C84 52 88 47 86 42 C84 37 78 36 74 38 C71 31 61 30 56 36 C50 34 43 38 43 44 C38 44 36 48 36 52 Z" fill="#FFFFFF" fillOpacity="0.9" />
-    {/* 地面與瑜伽墊 */}
     <ellipse cx="130" cy="148" rx="108" ry="12" fill="#CCFBF1" fillOpacity="0.7" />
     <rect x="64" y="138" width="128" height="10" rx="5" fill="#14B8A6" />
-    {/* 背景小植栽 */}
     <path d="M44 142 C44 126 30 120 26 110 C38 112 46 122 48 134" fill="#86EFAC" />
     <path d="M48 142 C48 122 60 112 66 104 C62 118 54 128 50 142" fill="#4ADE80" />
     <rect x="38" y="138" width="18" height="12" rx="3" fill="#FDBA74" />
-    {/* 正在伸展微笑的運動人物 */}
     <circle cx="128" cy="64" r="13" fill="#FDE68A" stroke="#334155" strokeWidth="2.5" />
-    {/* 髮帶 */}
     <path d="M116 58 Q128 52 140 58" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
-    {/* 微笑 */}
     <path d="M124 67 Q128 71 132 67" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-    {/* 身體與衣服 */}
     <path d="M118 82 C122 78 134 78 138 82 L144 114 H112 Z" fill="#38BDF8" stroke="#334155" strokeWidth="2.5" strokeLinejoin="round" />
-    {/* 雙臂向上開展 */}
     <path d="M118 84 L94 60 L102 44" stroke="#334155" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M138 84 L162 60 L154 44" stroke="#334155" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    {/* 雙腿盤坐 */}
     <path d="M116 114 L94 134 L126 134" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M140 114 L162 134 L130 134" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-    {/* 水壺 */}
     <rect x="196" y="114" width="16" height="30" rx="5" fill="#FFFFFF" stroke="#0EA5E9" strokeWidth="2" />
     <rect x="200" y="108" width="8" height="6" rx="2" fill="#0EA5E9" />
   </svg>
 );
-
-const GoalMiniIllustration = ({ goalId }) => {
-  if (goalId === 'strength') {
-    return (
-      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
-        <line x1="8" y1="36" x2="72" y2="36" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="22" cy="14" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
-        <path d="M26 18 L54 28" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
-        <path d="M28 19 L28 35" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
-        <path d="M54 28 L66 35" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (goalId === 'calisthenics') {
-    return (
-      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
-        <line x1="8" y1="38" x2="72" y2="38" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="40" cy="10" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
-        <path d="M40 16 V28" stroke="#10B981" strokeWidth="4" strokeLinecap="round" />
-        <path d="M28 20 H52" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M40 28 L34 38" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
-        <path d="M40 28 L52 28 L52 34" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (goalId === 'physique') {
-    return (
-      <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
-        <line x1="8" y1="38" x2="72" y2="38" stroke="#CBD5E1" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="42" cy="10" r="5" fill="#FDE68A" stroke="#334155" strokeWidth="1.5" />
-        <path d="M41 15 L36 26" stroke="#6366F1" strokeWidth="4" strokeLinecap="round" />
-        <path d="M39 18 L50 20" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M36 26 L46 31 L42 38" stroke="#334155" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M36 26 L26 32 L22 38" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 80 44" className="w-16 h-9 shrink-0" fill="none" aria-hidden="true">
-      <circle cx="40" cy="22" r="16" fill="#FEF3C7" />
-      <path d="M28 24 C32 14 48 14 52 24" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="40" cy="22" r="4" fill="#F59E0B" />
-      <path d="M40 6 V11 M40 33 V38 M24 22 H29 M51 22 H56" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-};
 
 // ==========================================
 // 1.5 內建純徒手動作示範動畫元件（SVG + CSS Keyframes）
@@ -358,14 +309,11 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="98" x2="205" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
             <g style={{ transformOrigin: '175px 96px', animation: `fsPushup ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              {/* 腳與腿、軀幹呈一直線 */}
               <line x1="175" y1="94" x2="115" y2="70" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
               <line x1="115" y1="70" x2="68" y2="52" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
               <circle cx="52" cy="46" r="10" fill="#e2e8f0" />
-              {/* 參考脊椎直線 */}
               <line x1="175" y1="94" x2="64" y2="50" stroke="#34d399" strokeWidth="1" strokeDasharray="3 3" opacity="0.5" />
             </g>
-            {/* 支撐手臂 */}
             <g style={{ animation: `fsPushupArm ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="68" y1="54" x2="68" y2="96" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
             </g>
@@ -378,18 +326,13 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="30" y1="104" x2="190" y2="104" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 雙腳 */}
             <line x1="100" y1="102" x2="114" y2="102" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
             <g style={{ transformOrigin: '104px 102px', animation: `fsSquatHip ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              {/* 小腿 */}
               <line x1="104" y1="102" x2="112" y2="74" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
             </g>
             <g style={{ animation: `fsSquatBody ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              {/* 大腿 */}
               <line x1="112" y1="74" x2="88" y2="56" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-              {/* 軀幹 */}
               <line x1="88" y1="56" x2="104" y2="26" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              {/* 手臂前平舉保持平衡 */}
               <line x1="101" y1="30" x2="132" y2="34" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
               <circle cx="108" cy="15" r="9" fill="#e2e8f0" />
             </g>
@@ -400,11 +343,9 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="20" y1="92" x2="200" y2="92" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 俯臥腿與身體 */}
             <line x1="180" y1="86" x2="120" y2="85" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
             <line x1="120" y1="85" x2="66" y2="84" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
             <circle cx="50" cy="80" r="9" fill="#e2e8f0" />
-            {/* 手臂向後上方啟動 */}
             <g style={{ transformOrigin: '72px 82px', animation: `fsRaiseArm ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="72" y1="82" x2="40" y2="56" stroke="#fbbf24" strokeWidth="5" strokeLinecap="round" />
               <circle cx="40" cy="56" r="3" fill="#fbbf24" />
@@ -416,16 +357,13 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="96" x2="205" y2="96" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 前臂支撐 */}
             <line x1="68" y1="68" x2="68" y2="93" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
             <line x1="68" y1="93" x2="46" y2="93" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
-            {/* 穩定核心軀幹（微呼吸脈動） */}
             <g style={{ animation: `fsPlankBreath ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="178" y1="92" x2="120" y2="78" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
               <line x1="120" y1="78" x2="68" y2="66" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
               <circle cx="52" cy="60" r="9" fill="#e2e8f0" />
             </g>
-            {/* 直線輔助線 */}
             <line x1="178" y1="92" x2="66" y2="64" stroke="#34d399" strokeWidth="1" strokeDasharray="4 3" opacity="0.6" />
             <circle cx="120" cy="78" r="7" fill="#34d399" opacity="0.2" style={{ animation: `fsPulseDot ${duration} ease-in-out infinite`, animationPlayState: playState }} />
             <text x="110" y="20" textAnchor="middle" fill="#64748b" fontSize="9">收緊腹部與臀部，自然呼吸維持直線</text>
@@ -435,12 +373,9 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="96" x2="205" y2="96" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 頭與上背穩定貼地 */}
             <circle cx="48" cy="84" r="9" fill="#e2e8f0" />
-            {/* 小腿固定 */}
             <line x1="146" y1="62" x2="164" y2="94" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
             <line x1="158" y1="94" x2="174" y2="94" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
-            {/* 骨盆抬起動畫 */}
             <g style={{ transformOrigin: '64px 88px', animation: `fsBridge ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="64" y1="88" x2="112" y2="86" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
               <line x1="112" y1="86" x2="146" y2="62" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
@@ -452,15 +387,12 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="40" y1="104" x2="180" y2="104" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 軀幹 */}
             <circle cx="110" cy="20" r="9" fill="#e2e8f0" />
             <line x1="110" y1="29" x2="110" y2="62" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-            {/* 左腿交替 */}
             <g style={{ transformOrigin: '110px 62px', animation: `fsMarchLeft ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="110" y1="62" x2="104" y2="82" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
               <line x1="104" y1="82" x2="104" y2="102" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
             </g>
-            {/* 右腿交替 */}
             <g style={{ transformOrigin: '110px 62px', animation: `fsMarchRight ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="110" y1="62" x2="118" y2="82" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
               <line x1="118" y1="82" x2="118" y2="102" stroke="#818cf8" strokeWidth="5" strokeLinecap="round" />
@@ -472,11 +404,9 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="25" y1="98" x2="195" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 四足支撐手臂與大腿 */}
             <line x1="76" y1="62" x2="76" y2="96" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
             <line x1="146" y1="62" x2="146" y2="96" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
             <line x1="146" y1="96" x2="168" y2="96" stroke="#38bdf8" strokeWidth="4.5" strokeLinecap="round" />
-            {/* 脊椎弧度變化 */}
             <path
               fill="none"
               stroke="#34d399"
@@ -495,13 +425,10 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
             <line x1="20" y1="102" x2="200" y2="102" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
             <g style={{ animation: `fsRunBob ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <circle cx="114" cy="22" r="9" fill="#e2e8f0" />
-              {/* 微前傾軀幹 */}
               <line x1="112" y1="31" x2="104" y2="62" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              {/* 前後擺臂 */}
               <g style={{ transformOrigin: '110px 38px', animation: `fsRunArmA ${duration} ease-in-out infinite`, animationPlayState: playState }}>
                 <line x1="110" y1="38" x2="128" y2="52" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
               </g>
-              {/* 前後交替腿 */}
               <g style={{ transformOrigin: '104px 62px', animation: `fsRunLegA ${duration} ease-in-out infinite`, animationPlayState: playState }}>
                 <line x1="104" y1="62" x2="124" y2="80" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
                 <line x1="124" y1="80" x2="112" y2="98" stroke="#38bdf8" strokeWidth="5" strokeLinecap="round" />
@@ -539,24 +466,17 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="20" y1="102" x2="200" y2="102" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 90 度輔助參考線 */}
             <path d="M138 68 L138 80 L126 80" fill="none" stroke="#38bdf8" strokeWidth="1" strokeDasharray="2 2" opacity="0.5" />
             <g style={{ animation: `fsLungeHip ${duration} ease-in-out infinite`, animationPlayState: playState }}>
-              {/* 軀幹與頭 */}
               <circle cx="104" cy="18" r="8.5" fill="#e2e8f0" />
               <line x1="104" y1="27" x2="104" y2="58" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              {/* 雙手叉腰 */}
               <line x1="104" y1="36" x2="94" y2="48" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
               <line x1="94" y1="48" x2="104" y2="54" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
-              {/* 前腿大腿：從髖連到固定前膝附近 */}
               <line x1="104" y1="58" x2="138" y2="68" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-              {/* 後腿大腿：從髖往下沉 */}
               <line x1="104" y1="58" x2="86" y2="86" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            {/* 前腳掌與小腿（踩穩地面） */}
             <line x1="138" y1="68" x2="138" y2="100" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" style={{ animation: `fsLungeFrontShin ${duration} ease-in-out infinite`, animationPlayState: playState }} />
             <line x1="135" y1="100" x2="152" y2="100" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
-            {/* 後腳小腿與腳尖 */}
             <line x1="86" y1="86" x2="62" y2="100" stroke="#818cf8" strokeWidth="5" strokeLinecap="round" style={{ animation: `fsLungeBackShin ${duration} ease-in-out infinite`, animationPlayState: playState }} />
             <circle cx="62" cy="99" r="3" fill="#cbd5e1" />
             <text x="148" y="64" fill="#38bdf8" fontSize="8">90°</text>
@@ -567,20 +487,16 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="98" x2="205" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 穩定高棒式上半身 */}
             <line x1="72" y1="54" x2="72" y2="96" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
             <circle cx="72" cy="96" r="3" fill="#cbd5e1" />
             <line x1="132" y1="70" x2="72" y2="54" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
             <circle cx="56" cy="47" r="8.5" fill="#e2e8f0" />
-            {/* 左腿：從伸直拉到胸口 */}
             <g style={{ animation: `fsClimbA ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="132" y1="70" x2="178" y2="94" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            {/* 右腿：反向交替 */}
             <g style={{ animation: `fsClimbB ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="132" y1="70" x2="104" y2="86" stroke="#818cf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            {/* 指示箭頭 */}
             <path d="M126 88 L104 82" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="3 2" />
             <text x="110" y="20" textAnchor="middle" fill="#64748b" fontSize="9">高棒式不翹臀，左右膝交替水平拉向胸口</text>
           </svg>
@@ -589,7 +505,6 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="15" y1="98" x2="205" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 步驟 1：下蹲撐地 */}
             <g style={{ animation: `fsBurpeePhase1 ${duration} steps(1) infinite`, animationPlayState: playState }}>
               <text x="110" y="18" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontWeight="bold">① 下蹲雙手撐地</text>
               <circle cx="94" cy="48" r="8" fill="#e2e8f0" />
@@ -597,7 +512,6 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
               <line x1="114" y1="74" x2="104" y2="96" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
               <line x1="94" y1="60" x2="88" y2="96" stroke="#94a3b8" strokeWidth="4.5" strokeLinecap="round" />
             </g>
-            {/* 步驟 2：後跳成高棒式 */}
             <g style={{ animation: `fsBurpeePhase2 ${duration} steps(1) infinite`, animationPlayState: playState }}>
               <text x="110" y="18" textAnchor="middle" fill="#fbbf24" fontSize="9.5" fontWeight="bold">② 後跳/後跨成棒式</text>
               <circle cx="56" cy="48" r="8" fill="#e2e8f0" />
@@ -605,7 +519,6 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
               <line x1="70" y1="56" x2="128" y2="74" stroke="#34d399" strokeWidth="6.5" strokeLinecap="round" />
               <line x1="128" y1="74" x2="178" y2="95" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
             </g>
-            {/* 步驟 3：收腳起身向上跳 */}
             <g style={{ animation: `fsBurpeePhase3 ${duration} steps(1) infinite`, animationPlayState: playState }}>
               <text x="110" y="18" textAnchor="middle" fill="#34d399" fontSize="9.5" fontWeight="bold">③ 收腳起身向上輕跳</text>
               <circle cx="110" cy="28" r="8" fill="#e2e8f0" />
@@ -621,12 +534,10 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="20" y1="98" x2="200" y2="98" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 支撐手與膝 */}
             <line x1="82" y1="60" x2="82" y2="96" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
             <line x1="140" y1="60" x2="140" y2="96" stroke="#38bdf8" strokeWidth="5.5" strokeLinecap="round" />
             <line x1="82" y1="60" x2="140" y2="60" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
             <circle cx="64" cy="54" r="8.5" fill="#e2e8f0" />
-            {/* 對側手腳水平延伸 */}
             <g style={{ transformOrigin: '82px 60px', animation: `fsBirdArm ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <line x1="82" y1="60" x2="40" y2="56" stroke="#fbbf24" strokeWidth="4.5" strokeLinecap="round" />
             </g>
@@ -641,17 +552,13 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
         return (
           <svg viewBox="0 0 220 120" className="w-full h-full">
             <line x1="40" y1="104" x2="180" y2="104" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
-            {/* 支撐中線 */}
             <line x1="110" y1="14" x2="110" y2="104" stroke="#34d399" strokeWidth="1" strokeDasharray="3 3" opacity="0.45" />
             <g style={{ transformOrigin: '110px 102px', animation: `fsBalance ${duration} ease-in-out infinite`, animationPlayState: playState }}>
               <circle cx="110" cy="22" r="9" fill="#e2e8f0" />
               <line x1="110" y1="31" x2="110" y2="62" stroke="#34d399" strokeWidth="7" strokeLinecap="round" />
-              {/* 雙臂微張穩定 */}
               <line x1="110" y1="38" x2="80" y2="48" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
               <line x1="110" y1="38" x2="140" y2="48" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
-              {/* 支撐腿 */}
               <line x1="110" y1="62" x2="110" y2="102" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-              {/* 抬起腿 */}
               <line x1="110" y1="62" x2="132" y2="70" stroke="#818cf8" strokeWidth="5" strokeLinecap="round" />
               <line x1="132" y1="70" x2="128" y2="88" stroke="#818cf8" strokeWidth="4.5" strokeLinecap="round" />
             </g>
@@ -693,12 +600,11 @@ const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
 // 2. 主應用程式元件
 // ==========================================
 export default function App() {
-  // 導覽與介面狀態
   const [currentPage, setCurrentPage] = useState('landing');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // Supabase 連線設定（僅接受 Anon/Public Key，絕不儲存 Service Role Key）
+  // Supabase 連線設定
   const [supabaseConfig, setSupabaseConfig] = useState(() => {
     try {
       return {
@@ -710,9 +616,9 @@ export default function App() {
     }
   });
   const [supabaseSession, setSupabaseSession] = useState(null);
-  const [cloudStatus, setCloudStatus] = useState('disconnected'); // disconnected | testing | connected | error
+  const [cloudStatus, setCloudStatus] = useState('disconnected');
   const [cloudError, setCloudError] = useState('');
-  const [authMode, setAuthMode] = useState('login'); // login | signup
+  const [authMode, setAuthMode] = useState('login');
   const [authForm, setAuthForm] = useState({ email: '', password: '' });
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -733,7 +639,7 @@ export default function App() {
     injuries: ''
   });
 
-  // 六大體適能評估（未填寫項目誠實儲存為 null，不使用假分數）
+  // 六大體適能評估
   const [assessment, setAssessment] = useState({
     cardioSteps: 48,
     squats: 18,
@@ -744,7 +650,6 @@ export default function App() {
     updatedAt: '示範基準值（可重新測驗覆蓋）',
     isDemo: true
   });
-  // 定期檢測歷史紀錄與提醒週期（每 2 / 4 / 8 週）
   const [assessmentHistory, setAssessmentHistory] = useState([
     {
       id: 'demo-assess-1',
@@ -765,7 +670,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('全部');
   const [activeExerciseModal, setActiveExerciseModal] = useState(null);
 
-  // AI 課表狀態（依使用者條件動態產生，誠實標示規則模板來源）
+  // AI 課表狀態
   const [workoutPlan, setWorkoutPlan] = useState(null);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
 
@@ -779,7 +684,7 @@ export default function App() {
   // AI 影片動作校正狀態
   const [formCheckExerciseId, setFormCheckExerciseId] = useState('squat');
   const [formVideoUrl, setFormVideoUrl] = useState(null);
-  const [extractedFrames, setExtractedFrames] = useState([]); // [{ time, dataUrl }]
+  const [extractedFrames, setExtractedFrames] = useState([]);
   const [isExtractingFrames, setIsExtractingFrames] = useState(false);
   const [isCheckingForm, setIsCheckingForm] = useState(false);
   const [formCheckResult, setFormCheckResult] = useState(null);
@@ -788,8 +693,23 @@ export default function App() {
   const [activeDayIndex, setActiveDayIndex] = useState(0);
   const [completedExercises, setCompletedExercises] = useState({});
   const [useEasyVersion, setUseEasyVersion] = useState(false);
+
+  // 新增功能 1：未完成課表紀錄與自動調整強度（Auto-regulation）
+  const [exerciseAdjustments, setExerciseAdjustments] = useState(() => {
+    try {
+      const saved = typeof window !== 'undefined' ? window.localStorage.getItem('fs_exercise_adjust_v1') : null;
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [openAdjustIdx, setOpenAdjustIdx] = useState(null);
+
+  // 新增功能 2：組間休息倒數計時器 + 音效/震動提醒
   const [restSeconds, setRestSeconds] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
   const [workoutLogForm, setWorkoutLogForm] = useState({
     rpe: 6,
     fatigue: 4,
@@ -815,12 +735,74 @@ export default function App() {
     core_skill: 1
   });
 
-  // 顯示 Toast 通知
   const showToast = (message, type = 'info') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(prev => (prev && prev.message === message ? null : prev));
     }, 3800);
+  };
+
+  // 儲存 / 恢復動作自動調整強度
+  const applyAdjustment = (exName, reasonObj) => {
+    const next = {
+      ...exerciseAdjustments,
+      [exName]: {
+        reason: reasonObj.label,
+        note: reasonObj.note,
+        updatedAt: new Date().toLocaleDateString('zh-TW')
+      }
+    };
+    setExerciseAdjustments(next);
+    try {
+      window.localStorage.setItem('fs_exercise_adjust_v1', JSON.stringify(next));
+    } catch {
+      // 安全忽略儲存限制
+    }
+    setOpenAdjustIdx(null);
+    showToast(`已紀錄「${exName}」：${reasonObj.note}`, 'info');
+  };
+
+  const resetAdjustment = (exName) => {
+    const next = { ...exerciseAdjustments };
+    delete next[exName];
+    setExerciseAdjustments(next);
+    try {
+      window.localStorage.setItem('fs_exercise_adjust_v1', JSON.stringify(next));
+    } catch {
+      // 安全忽略儲存限制
+    }
+    showToast(`已恢復「${exName}」的原訂目標強度`, 'success');
+  };
+
+  // 使用 Web Audio API 產生倒數提示音與手機震動（免額外音檔）
+  const playTimerBeep = (isFinish = false) => {
+    if (soundEnabled && typeof window !== 'undefined') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isFinish ? 880 : 520, ctx.currentTime);
+          gain.gain.setValueAtTime(isFinish ? 0.16 : 0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isFinish ? 0.35 : 0.12));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + (isFinish ? 0.36 : 0.13));
+        }
+      } catch {
+        // 瀏覽器阻擋自動播放時安全忽略
+      }
+    }
+    if (isFinish && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate([180, 80, 180]);
+      } catch {
+        // 裝置不支援震動時安全忽略
+      }
+    }
   };
 
   // ==========================================
@@ -856,7 +838,6 @@ export default function App() {
     return data;
   };
 
-  // 測試 Supabase 連線
   const testSupabaseConnection = async () => {
     const cleanUrl = supabaseConfig.url
       .trim()
@@ -910,7 +891,6 @@ export default function App() {
     }
   };
 
-  // 從 Supabase 載入目前登入使用者的所有私人資料
   const loadUserDataFromSupabase = async (session) => {
     if (!session?.access_token || !session?.user?.id) return;
     const uid = session.user.id;
@@ -1015,7 +995,6 @@ export default function App() {
     }
   };
 
-  // 註冊 / 登入
   const handleSupabaseAuth = async (e) => {
     e.preventDefault();
     if (!isSupabaseConfigured) {
@@ -1053,7 +1032,6 @@ export default function App() {
     }
   };
 
-  // 登出並清除私人狀態
   const handleLogout = async () => {
     try {
       if (supabaseSession?.access_token && isSupabaseConfigured) {
@@ -1072,7 +1050,6 @@ export default function App() {
     }
   };
 
-  // 清除所有預載示範資料（誠實歸零，不回填假數據）
   const clearDemoData = () => {
     setWorkoutHistory(prev => prev.filter(w => !w.isDemo));
     setBodyRecords(prev => prev.filter(b => !b.isDemo));
@@ -1089,33 +1066,41 @@ export default function App() {
     showToast('已清除所有預載示範資料', 'info');
   };
 
-  // 切換頁面時自動捲動至頂部
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [currentPage]);
 
-  // 啟動時若已有網址與金鑰，自動驗證 Supabase 連線狀態
   useEffect(() => {
     if (supabaseConfig.url.trim() && supabaseConfig.anonKey.trim() && cloudStatus === 'disconnected') {
       testSupabaseConnection();
     }
   }, []);
 
-  // 組間休息倒數計時器
+  // 組間休息倒數計時器（含 3、2、1 秒提醒音與結束雙響震動）
   useEffect(() => {
     if (!isTimerRunning || restSeconds <= 0) {
       if (restSeconds === 0 && isTimerRunning) setIsTimerRunning(false);
       return;
     }
     const timer = setInterval(() => {
-      setRestSeconds(prev => (prev > 0 ? prev - 1 : 0));
+      setRestSeconds(prev => {
+        if (prev <= 1) {
+          setIsTimerRunning(false);
+          playTimerBeep(true);
+          showToast('休息時間結束，準備開始下一組！', 'success');
+          return 0;
+        }
+        if (prev <= 4) {
+          playTimerBeep(false);
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => clearInterval(timer);
-  }, [isTimerRunning, restSeconds]);
+  }, [isTimerRunning, restSeconds, soundEnabled]);
 
-  // 由實際紀錄計算每週統計數據
   const weeklyStats = useMemo(() => {
     const count = workoutHistory.length;
     const totalMin = workoutHistory.reduce((sum, w) => sum + (Number(w.durationMin) || 0), 0);
@@ -1128,7 +1113,6 @@ export default function App() {
     return { count, totalMin, totalCompleted, totalPlanned, completionRate, avgRpe };
   }, [workoutHistory]);
 
-  // 六大體適能雷達圖資料（未測驗項目以 0 分呈現並誠實標示）
   const radarData = useMemo(() => [
     {
       metric: '心肺耐力',
@@ -1162,7 +1146,6 @@ export default function App() {
     }
   ], [assessment]);
 
-  // 將產生的課表同步儲存至 Supabase（若未登入雲端則自動略過）
   const savePlanToSupabase = async (plan) => {
     if (!supabaseSession?.user?.id || !isSupabaseConfigured) return;
     try {
@@ -1182,10 +1165,8 @@ export default function App() {
     }
   };
 
-  // 呼叫 Gemini API 產生 JSON 或文字內容（優先走 Vercel 後端 /api/gemini，保護金鑰）
   const callGeminiAPI = async (promptText) => {
     const cleanKey = geminiApiKey.trim();
-    // 1. 優先透過後端代理（所有使用者免輸入金鑰即可使用）
     const proxyRes = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1197,13 +1178,11 @@ export default function App() {
     if (proxyRes) {
       const proxyData = await proxyRes.json().catch(() => ({}));
       if (proxyRes.ok && proxyData?.text) return proxyData.text;
-      // 若後端已存在且回傳明確錯誤（且使用者未自備金鑰），直接拋出該錯誤
       if (!cleanKey && proxyRes.status !== 404) {
         throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
       }
     }
 
-    // 2. 備援：本地預覽環境或使用者有自訂金鑰時，改用瀏覽器直連
     if (!cleanKey) throw new Error('尚未設定 Gemini API Key（正式站請在 Vercel 設定 GEMINI_API_KEY）');
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
@@ -1224,7 +1203,6 @@ export default function App() {
     return text;
   };
 
-  // 呼叫 Gemini 2.5 Flash 多模態 API 分析動作關鍵影格（優先走 Vercel 後端 /api/gemini）
   const callGeminiVisionAPI = async (promptText, frames) => {
     const cleanKey = geminiApiKey.trim();
     const parts = [
@@ -1237,7 +1215,6 @@ export default function App() {
       }))
     ];
 
-    // 1. 優先透過後端代理（所有使用者免輸入金鑰即可使用）
     const proxyRes = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1252,7 +1229,6 @@ export default function App() {
       }
     }
 
-    // 2. 備援：本地預覽環境或使用者有自訂金鑰時，改用瀏覽器直連
     if (!cleanKey) throw new Error('尚未設定 Gemini API Key（正式站請在 Vercel 設定 GEMINI_API_KEY）');
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
@@ -1273,7 +1249,6 @@ export default function App() {
     return text;
   };
 
-  // 從上傳或錄製的影片自動擷取 4 張關鍵影格（本機處理不上傳影片檔）
   const extractKeyFramesFromVideo = (file) => new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
@@ -1324,7 +1299,6 @@ export default function App() {
     };
   });
 
-  // 依個人條件產生純徒手每週課表（優先使用 Gemini，否則使用本地規則引擎）
   const generateRuleBasedPlan = async () => {
     setIsGeneratingPlan(true);
     const goalObj = TRAINING_GOALS.find(g => g.id === profile.primaryGoal) || TRAINING_GOALS[0];
@@ -1392,9 +1366,6 @@ export default function App() {
     showToast('已依您的個人條件產生純徒手週課表！', 'success');
   };
 
-  // ==========================================
-  // 導覽分組項目（五大分組）
-  // ==========================================
   const navGroups = [
     {
       title: '個人首頁',
@@ -1438,41 +1409,23 @@ export default function App() {
   // ==========================================
   // 3. 各頁面渲染函式
   // ==========================================
-
-  // 頁面 1：首頁
   const renderLandingPage = () => {
     const goalMeta = {
       strength: {
-        icon: Dumbbell,
-        tag: '基礎肌力',
-        bg: 'from-sky-100 via-sky-50 to-white',
-        border: 'border-sky-200 hover:border-sky-400',
-        tagBg: 'bg-sky-200/70 border-sky-300',
-        textColor: 'text-sky-700'
+        icon: Dumbbell, tag: '基礎肌力', bg: 'from-sky-100 via-sky-50 to-white',
+        border: 'border-sky-200 hover:border-sky-400', tagBg: 'bg-sky-200/70 border-sky-300', textColor: 'text-sky-700'
       },
       calisthenics: {
-        icon: Award,
-        tag: '動作進階',
-        bg: 'from-emerald-100 via-emerald-50 to-white',
-        border: 'border-emerald-200 hover:border-emerald-400',
-        tagBg: 'bg-emerald-200/70 border-emerald-300',
-        textColor: 'text-emerald-700'
+        icon: Award, tag: '動作進階', bg: 'from-emerald-100 via-emerald-50 to-white',
+        border: 'border-emerald-200 hover:border-emerald-400', tagBg: 'bg-emerald-200/70 border-emerald-300', textColor: 'text-emerald-700'
       },
       physique: {
-        icon: Flame,
-        tag: '線條雕塑',
-        bg: 'from-indigo-100 via-indigo-50 to-white',
-        border: 'border-indigo-200 hover:border-indigo-400',
-        tagBg: 'bg-indigo-200/70 border-indigo-300',
-        textColor: 'text-indigo-700'
+        icon: Flame, tag: '線條雕塑', bg: 'from-indigo-100 via-indigo-50 to-white',
+        border: 'border-indigo-200 hover:border-indigo-400', tagBg: 'bg-indigo-200/70 border-indigo-300', textColor: 'text-indigo-700'
       },
       total: {
-        icon: Target,
-        tag: '全面平衡',
-        bg: 'from-amber-100 via-amber-50 to-white',
-        border: 'border-amber-200 hover:border-amber-400',
-        tagBg: 'bg-amber-200/70 border-amber-300',
-        textColor: 'text-amber-700'
+        icon: Target, tag: '全面平衡', bg: 'from-amber-100 via-amber-50 to-white',
+        border: 'border-amber-200 hover:border-amber-400', tagBg: 'bg-amber-200/70 border-amber-300', textColor: 'text-amber-700'
       }
     };
 
@@ -1486,7 +1439,7 @@ export default function App() {
     const platformFeatures = [
       { title: '六大體適能評估', desc: '涵蓋心肺、肌力、肌耐力、核心、柔軟度與平衡，允許跳過不適合的項目。', icon: HeartPulse, accent: 'text-sky-600', page: 'assessment' },
       { title: '100% 純徒手動作庫', desc: '完全不依賴啞鈴、槓鈴或單槓，並誠實標示背部拉力訓練限制與進退階變化。', icon: BookOpen, accent: 'text-emerald-600', page: 'exercises' },
-      { title: '科學化課表與播放器', desc: '內建簡化版動作切換、組間倒數計時器與 RPE 自覺用力打卡紀錄。', icon: Clock, accent: 'text-indigo-600', page: 'planner' },
+      { title: '科學化課表與播放器', desc: '內建自動負荷調節、倒數音效提醒與 RPE 自覺用力打卡紀錄。', icon: Clock, accent: 'text-indigo-600', page: 'planner' },
       { title: '身體組成與體態追蹤', desc: '追蹤體重、體脂與圍度折線圖，私人照片僅於本機預覽保障隱私。', icon: Scale, accent: 'text-amber-600', page: 'body' },
       { title: '徒手技巧階梯系統', desc: '將伏地挺身、深蹲與核心拆分明確的完成標準，重視動作品質優先。', icon: Award, accent: 'text-cyan-600', page: 'progress' },
       { title: 'AI 訓練回饋分析', desc: '依實際儲存的紀錄分析訓練量與疲勞恢復，不捏造不存在的進步數據。', icon: LineChartIcon, accent: 'text-emerald-600', page: 'analysis' }
@@ -1494,7 +1447,6 @@ export default function App() {
 
     return (
       <div className="space-y-8 pb-6">
-        {/* Hero Section */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50 via-white to-emerald-50 border border-sky-200/80 shadow-sm p-5 sm:p-7 lg:p-9">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 space-y-4">
@@ -1562,7 +1514,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* 使用流程 */}
         <section className="space-y-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">四步驟開始你的運動科學訓練</h2>
@@ -1593,7 +1544,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* 四大訓練方向（明亮粉彩漸層） */}
         <section className="space-y-4">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-slate-900">四大訓練方向</h2>
@@ -1602,12 +1552,8 @@ export default function App() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {TRAINING_GOALS.map(goal => {
               const meta = goalMeta[goal.id] || {
-                icon: Target,
-                tag: '核心目標',
-                bg: 'from-sky-100 via-sky-50 to-white',
-                border: 'border-sky-200 hover:border-sky-400',
-                tagBg: 'bg-sky-200/70 border-sky-300',
-                textColor: 'text-sky-700'
+                icon: Target, tag: '核心目標', bg: 'from-sky-100 via-sky-50 to-white',
+                border: 'border-sky-200 hover:border-sky-400', tagBg: 'bg-sky-200/70 border-sky-300', textColor: 'text-sky-700'
               };
               const Icon = meta.icon;
               return (
@@ -1643,7 +1589,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* 平台核心功能 */}
         <section className="space-y-4">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-slate-900">平台核心功能</h2>
@@ -1668,7 +1613,6 @@ export default function App() {
     );
   };
 
-  // 頁面 2：個人成長中心 (Dashboard)
   const renderDashboardPage = () => {
     const hasDemo = workoutHistory.some(w => w.isDemo) || bodyRecords.some(b => b.isDemo) || assessment.isDemo;
     return (
@@ -1697,7 +1641,6 @@ export default function App() {
           </div>
         )}
 
-        {/* 核心數據卡 */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-1">
             <div className="text-xs text-slate-400">紀錄訓練次數</div>
@@ -1723,7 +1666,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* 雷達圖與最近紀錄 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-6 p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-3 min-w-0">
             <div className="flex items-center justify-between">
@@ -1784,7 +1726,6 @@ export default function App() {
     );
   };
 
-  // 頁面 3：個人資料設定
   const renderProfilePage = () => (
     <div className="space-y-6 max-w-3xl">
       <div>
@@ -1905,7 +1846,6 @@ export default function App() {
     </div>
   );
 
-  // 頁面 4：六大體適能評估
   const renderAssessmentPage = () => {
     const fields = [
       { key: 'cardioSteps', label: '心肺耐力（原地高抬腿 1 分鐘步數）', unit: '步', placeholder: '例如 48' },
@@ -2034,7 +1974,6 @@ export default function App() {
     );
   };
 
-  // 頁面 11.5：AI 動作分析（錄影 / 上傳影片擷取關鍵影格）
   const renderFormCheckPage = () => {
     const targetExercise = EXERCISES.find(e => e.id === formCheckExerciseId) || EXERCISES[0];
 
@@ -2196,7 +2135,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     );
   };
 
-  // 頁面 5：純徒手動作資料庫（含動態示範與詳情彈窗）
   const renderExercisesPage = () => {
     const filtered = EXERCISES.filter(ex => {
       const matchCat = selectedCategory === '全部' || ex.category === selectedCategory;
@@ -2212,7 +2150,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           <p className="text-sm text-slate-400">收錄 {EXERCISES.length} 項零器材徒手動作與動態示範，支援慢動作檢視與進退階建議。</p>
         </div>
 
-        {/* 搜尋與分類篩選 */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -2241,7 +2178,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           </div>
         </div>
 
-        {/* 動作卡片清單 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(ex => (
             <div
@@ -2271,7 +2207,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           ))}
         </div>
 
-        {/* 動作詳情與動態示範彈窗 */}
         {activeExerciseModal && (
           <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setActiveExerciseModal(null)}>
             <div className="bg-[#0F172A] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 space-y-4" onClick={e => e.stopPropagation()}>
@@ -2321,7 +2256,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     );
   };
 
-  // 頁面 6：AI 個人化課表
   const renderPlannerPage = () => (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -2394,7 +2328,7 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     </div>
   );
 
-  // 頁面 7：訓練執行播放器
+  // 頁面 7：訓練執行播放器（已整合：自動負荷調節 + 倒數計時音效／震動）
   const renderWorkoutPage = () => {
     if (!workoutPlan || !workoutPlan.days?.length) {
       return (
@@ -2413,8 +2347,16 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     }
 
     const activeDay = workoutPlan.days[activeDayIndex] || workoutPlan.days[0];
-    const plannedSets = activeDay.exercises.reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0);
-    const doneSets = activeDay.exercises.reduce((sum, ex, idx) => sum + (completedExercises[idx] ? (Number(ex.sets) || 0) : 0), 0);
+    const plannedSets = activeDay.exercises.reduce((sum, ex) => {
+      const adj = exerciseAdjustments[ex.name];
+      const s = adj && (adj.reason.includes('太累') || adj.reason.includes('時間不夠')) ? 2 : (Number(ex.sets) || 0);
+      return sum + s;
+    }, 0);
+    const doneSets = activeDay.exercises.reduce((sum, ex, idx) => {
+      const adj = exerciseAdjustments[ex.name];
+      const s = adj && (adj.reason.includes('太累') || adj.reason.includes('時間不夠')) ? 2 : (Number(ex.sets) || 0);
+      return sum + (completedExercises[idx] ? s : 0);
+    }, 0);
 
     const handleCompleteWorkout = async () => {
       const record = {
@@ -2473,7 +2415,7 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           </button>
         </div>
 
-        {/* 休息計時器 */}
+        {/* 休息計時器 + 音效/震動開關 */}
         <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-sky-400" />
@@ -2482,48 +2424,110 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
               <div className="text-2xl font-mono font-extrabold text-white">{restSeconds}s</div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => { setRestSeconds(5); setIsTimerRunning(true); }} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">5s 測試</button>
             <button onClick={() => { setRestSeconds(45); setIsTimerRunning(true); }} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">45s</button>
             <button onClick={() => { setRestSeconds(60); setIsTimerRunning(true); }} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">60s</button>
             <button onClick={() => setIsTimerRunning(!isTimerRunning)} className="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center gap-1">
               {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} {isTimerRunning ? '暫停' : '繼續'}
             </button>
-            <button onClick={() => { setIsTimerRunning(false); setRestSeconds(0); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">
+            <button onClick={() => { setIsTimerRunning(false); setRestSeconds(0); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs" aria-label="重置計時">
               <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 border transition ${
+                soundEnabled
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-400'
+              }`}
+              aria-label={soundEnabled ? '關閉倒數音效' : '開啟倒數音效'}
+            >
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {soundEnabled ? '音效開' : '靜音'}
             </button>
           </div>
         </div>
 
-        {/* 動作清單 */}
+        {/* 動作清單（含未完成紀錄＋自動負荷調節） */}
         <div className="space-y-3">
           {activeDay.exercises.map((ex, idx) => {
             const done = Boolean(completedExercises[idx]);
+            const adj = exerciseAdjustments[ex.name];
+            const displaySets = adj && (adj.reason.includes('太累') || adj.reason.includes('時間不夠')) ? 2 : ex.sets;
+            const displayRest = adj && adj.reason.includes('太累') ? ex.restSec + 15 : ex.restSec;
+            const displayName = useEasyVersion || (adj && adj.reason.includes('太難')) ? ex.easy : ex.name;
             const matchedEx = EXERCISES.find(item => ex.name.includes(item.name) || item.name.includes(ex.name));
+
             return (
-              <div key={idx} className={`p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-[#0F172A] border-slate-800'}`}>
-                <div>
-                  <div className="font-bold text-white text-sm">{useEasyVersion ? ex.easy : ex.name}</div>
-                  <div className="text-xs text-slate-400">{ex.sets} 組 × {ex.reps} · 休息 {ex.restSec}s · {ex.rpe}</div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {matchedEx && (
+              <div key={idx} className={`p-4 rounded-2xl border transition space-y-3 ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-[#0F172A] border-slate-800'}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="font-bold text-white text-sm">{displayName}</div>
+                    <div className="text-xs text-slate-400">
+                      {displaySets} 組 × {ex.reps} · 休息 {displayRest}s · {ex.rpe}
+                    </div>
+                    {adj && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-semibold">
+                        <AlertTriangle className="w-3 h-3 shrink-0" />
+                        {adj.note}
+                        <button
+                          type="button"
+                          onClick={() => resetAdjustment(ex.name)}
+                          className="ml-1 underline hover:opacity-75"
+                        >
+                          恢復原目標
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {matchedEx && (
+                      <button
+                        onClick={() => setActiveExerciseModal(matchedEx)}
+                        className="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center gap-1"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> 看示範
+                      </button>
+                    )}
                     <button
-                      onClick={() => setActiveExerciseModal(matchedEx)}
-                      className="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center gap-1"
+                      type="button"
+                      onClick={() => setOpenAdjustIdx(openAdjustIdx === idx ? null : idx)}
+                      className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold"
                     >
-                      <Eye className="w-3.5 h-3.5" /> 看示範
+                      未完成／調整
                     </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setCompletedExercises(prev => ({ ...prev, [idx]: !prev[idx] }));
-                      if (!done) { setRestSeconds(ex.restSec); setIsTimerRunning(true); }
-                    }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'}`}
-                  >
-                    <Check className="w-3.5 h-3.5" /> {done ? '已完成' : '標記完成'}
-                  </button>
+                    <button
+                      onClick={() => {
+                        setCompletedExercises(prev => ({ ...prev, [idx]: !prev[idx] }));
+                        if (!done) { setRestSeconds(displayRest); setIsTimerRunning(true); }
+                      }}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'}`}
+                    >
+                      <Check className="w-3.5 h-3.5" /> {done ? '已完成' : '標記完成'}
+                    </button>
+                  </div>
                 </div>
+
+                {openAdjustIdx === idx && (
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                    <div className="text-xs font-bold text-amber-300">
+                      今天這個動作遇到什麼狀況？（系統會自動幫你調整後續強度）
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {ADJUST_REASONS.map(r => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => applyAdjustment(ex.name, r)}
+                          className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-xs font-semibold text-white transition text-left"
+                        >
+                          {r.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -2560,7 +2564,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     );
   };
 
-  // 頁面 8：訓練歷史紀錄
   const renderHistoryPage = () => (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -2610,7 +2613,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     </div>
   );
 
-  // 頁面 9：進步與技巧追蹤
   const renderProgressPage = () => (
     <div className="space-y-6">
       <div>
@@ -2670,7 +2672,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     </div>
   );
 
-  // 頁面 10：體態與身體組成追蹤
   const renderBodyPage = () => {
     const handleAddBody = async () => {
       if (!bodyForm.weight && !bodyForm.bodyFat && !bodyForm.waist) {
@@ -2749,7 +2750,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           </div>
         )}
 
-        {/* 新增紀錄 */}
         <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
           <h2 className="font-bold text-sm text-white">新增身體組成紀錄</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -2782,7 +2782,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
           </button>
         </div>
 
-        {/* 私人體態照片（本機預覽） */}
         <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -2820,7 +2819,6 @@ ${targetExercise.mistakes.map(m => `- ${m}`).join('\n')}
     );
   };
 
-  // 頁面 11：AI 訓練分析（嚴格依實際資料分析，不捏造數據）
   const renderAnalysisPage = () => {
     const hasEnoughData = workoutHistory.length > 0;
     const avgFatigue = hasEnoughData
@@ -2879,11 +2877,6 @@ ${summary}
         <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-400" />
           <span>{geminiApiKey.trim() ? '已設定 Gemini API 金鑰，可點擊右上角按鈕進行深度分析；下方為本地即時規則摘要。' : '正式站已支援後端 AI 代理，點擊右上角按鈕即可免費使用深度分析；下方為本地即時規則摘要。'}</span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-2">
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-sky-400" />
-          <span>目前為本地運動科學規則分析引擎（尚未串接外部 Gemini API）。所有結論皆直接由您的現有紀錄計算。</span>
         </div>
 
         {!hasEnoughData ? (
@@ -2958,7 +2951,6 @@ ${summary}
     );
   };
 
-  // 頁面 12：登入 / 註冊（支援 Supabase Auth 與訪客模式）
   const renderAuthPage = () => (
     <div className="max-w-md mx-auto py-8">
       <div className="p-6 rounded-3xl bg-[#0F172A] border border-slate-800 space-y-5">
@@ -3023,7 +3015,6 @@ ${summary}
     </div>
   );
 
-  // 頁面 13：個人設定、Supabase 連線與隱私
   const renderSettingsPage = () => (
     <div className="space-y-6 max-w-2xl">
       <div>
@@ -3168,12 +3159,8 @@ ${summary}
     }
   };
 
-  // ==========================================
-  // 4. 整體響應式版面（手機頂部列 + 抽屜 + 桌面側邊欄）
-  // ==========================================
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-800 flex flex-col lg:flex-row overflow-x-hidden">
-      {/* 手機版頂部導覽列 */}
       <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between">
         <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 font-extrabold text-lg tracking-tight text-slate-900">
           <Activity className="w-5 h-5 text-emerald-500" />
@@ -3184,7 +3171,6 @@ ${summary}
         </button>
       </header>
 
-      {/* 手機版抽屜選單 */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-[1px] pt-14" onClick={() => setMobileMenuOpen(false)}>
           <div className="bg-white border-b border-slate-200 shadow-lg p-4 space-y-4 max-h-[82vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
@@ -3214,7 +3200,6 @@ ${summary}
         </div>
       )}
 
-      {/* 桌面版側邊欄（五大分組） */}
       <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white/85 backdrop-blur border-r border-slate-200/80 p-4 sticky top-0 h-screen">
         <button onClick={() => setCurrentPage('landing')} className="flex items-center gap-2 px-2 py-3 mb-3 font-extrabold text-xl tracking-tight text-slate-900">
           <Activity className="w-6 h-6 text-emerald-500" />
@@ -3260,14 +3245,11 @@ ${summary}
         </div>
       </aside>
 
-      {/* 主要內容區 */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
         {renderContent()}
       </main>
 
-      {/* 全域動作示範動畫樣式 */}
       <style>{`
-        /* 明亮晨光主題：讓原本深色卡片與文字在淺色背景上維持舒適高對比 */
         main section[class*="rounded-3xl"] {
           background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 55%, #fef9c3 100%) !important;
           border-color: #bae6fd !important;
@@ -3287,193 +3269,52 @@ ${summary}
           background-color: #f8fafc !important;
           border-color: #e2e8f0 !important;
         }
-        main .text-white {
-          color: #0f172a !important;
-        }
+        main .text-white { color: #0f172a !important; }
         main .text-slate-200,
-        main .text-slate-300 {
-          color: #1e293b !important;
-        }
-        main .text-slate-400 {
-          color: #475569 !important;
-        }
-        main .text-slate-500 {
-          color: #64748b !important;
-        }
-        /* 提升彩色強調文字與提示框在淺色背景上的對比度 */
-        main .text-sky-200,
-        main .text-sky-300,
-        main .text-sky-400 {
-          color: #0369a1 !important;
-        }
-        main .text-emerald-200,
-        main .text-emerald-300,
-        main .text-emerald-400 {
-          color: #047857 !important;
-        }
-        main .text-amber-200,
-        main .text-amber-300,
-        main .text-amber-400 {
-          color: #b45309 !important;
-        }
-        main .text-red-200,
-        main .text-red-300,
-        main .text-red-400 {
-          color: #b91c1c !important;
-        }
-        /* 提升提示框背景的辨識度 */
-        main .bg-sky-500\\/10 {
-          background-color: #e0f2fe !important;
-          border-color: #7dd3fc !important;
-        }
-        main .bg-amber-500\\/10 {
-          background-color: #fef3c7 !important;
-          border-color: #fcd34d !important;
-        }
-        main .bg-emerald-950\\/30 {
-          background-color: #ecfdf5 !important;
-          border-color: #6ee7b7 !important;
-        }
-        main .bg-red-500\\/10,
-        main .bg-red-950\\/60 {
-          background-color: #fee2e2 !important;
-          border-color: #fca5a5 !important;
-        }
-        /* 修正深色按鈕在淺色背景下的視覺與文字對比 */
-        main button.bg-slate-800 {
-          background-color: #e2e8f0 !important;
-          color: #1e293b !important;
-          border-color: #cbd5e1 !important;
-        }
-        main button.bg-slate-800:hover {
-          background-color: #cbd5e1 !important;
-        }
-        /* 保留動作示範黑底視窗內控制按鈕的清楚對比 */
-        main .bg-slate-950\\/90 button {
-          color: #f8fafc !important;
-          background-color: rgba(15, 23, 42, 0.9) !important;
-          border-color: #475569 !important;
-        }
-        main input,
-        main select,
-        main textarea {
-          background-color: #ffffff !important;
-          color: #0f172a !important;
-          border-color: #cbd5e1 !important;
-        }
-        main .bg-gradient-to-r.from-sky-500.to-emerald-500 {
-          color: #ffffff !important;
-          box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.45);
-        }
-        @keyframes fsPushup {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-16deg); }
-        }
-        @keyframes fsPushupArm {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(20px); }
-        }
-        @keyframes fsSquatHip {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-12deg); }
-        }
-        @keyframes fsSquatBody {
-          0%, 100% { transform: translate(0px, 0px); }
-          50% { transform: translate(-10px, 24px); }
-        }
-        @keyframes fsRaiseArm {
-          0%, 100% { transform: rotate(12deg); }
-          50% { transform: rotate(-22deg); }
-        }
-        @keyframes fsPlankBreath {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(1.5px); }
-        }
-        @keyframes fsPulseDot {
-          0%, 100% { opacity: 0.15; }
-          50% { opacity: 0.45; }
-        }
-        @keyframes fsBridge {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-13deg); }
-        }
-        @keyframes fsMarchLeft {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-42deg); }
-        }
-        @keyframes fsMarchRight {
-          0%, 100% { transform: rotate(-42deg); }
-          50% { transform: rotate(0deg); }
-        }
-        @keyframes fsCatCow {
-          0%, 100% { d: path("M76 62 Q111 42 146 62"); }
-          50% { d: path("M76 62 Q111 78 146 62"); }
-        }
-        @keyframes fsBalance {
-          0%, 100% { transform: rotate(0deg); }
-          33% { transform: rotate(1.5deg); }
-          66% { transform: rotate(-1.5deg); }
-        }
-        @keyframes fsRunBob {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-4px); }
-        }
-        @keyframes fsRunArmA {
-          0%, 100% { transform: rotate(-28deg); }
-          50% { transform: rotate(28deg); }
-        }
-        @keyframes fsRunLegA {
-          0%, 100% { transform: rotate(24deg); }
-          50% { transform: rotate(-30deg); }
-        }
-        @keyframes fsRunLegB {
-          0%, 100% { transform: rotate(-30deg); }
-          50% { transform: rotate(24deg); }
-        }
-        @keyframes fsLungeHip {
-          0%, 100% { transform: translateY(-12px); }
-          50% { transform: translateY(4px); }
-        }
-        @keyframes fsLungeFrontShin {
-          0%, 100% { transform: scaleY(1.1); transform-origin: 138px 100px; }
-          50% { transform: scaleY(0.95); transform-origin: 138px 100px; }
-        }
-        @keyframes fsLungeBackShin {
-          0%, 100% { transform: translateY(-8px); }
-          50% { transform: translateY(2px); }
-        }
-        @keyframes fsClimbA {
-          0%, 100% { transform: translate(0px, 0px); }
-          50% { transform: translate(-42px, -8px); }
-        }
-        @keyframes fsClimbB {
-          0%, 100% { transform: translate(0px, 0px); }
-          50% { transform: translate(42px, 8px); }
-        }
-        @keyframes fsBurpeePhase1 {
-          0%, 32% { opacity: 1; }
-          33%, 100% { opacity: 0; }
-        }
-        @keyframes fsBurpeePhase2 {
-          0%, 32% { opacity: 0; }
-          33%, 65% { opacity: 1; }
-          66%, 100% { opacity: 0; }
-        }
-        @keyframes fsBurpeePhase3 {
-          0%, 65% { opacity: 0; }
-          66%, 100% { opacity: 1; }
-        }
-        @keyframes fsBirdArm {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-12deg); }
-        }
-        @keyframes fsBirdLeg {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(12deg); }
-        }
+        main .text-slate-300 { color: #1e293b !important; }
+        main .text-slate-400 { color: #475569 !important; }
+        main .text-slate-500 { color: #64748b !important; }
+        main .text-sky-200, main .text-sky-300, main .text-sky-400 { color: #0369a1 !important; }
+        main .text-emerald-200, main .text-emerald-300, main .text-emerald-400 { color: #047857 !important; }
+        main .text-amber-200, main .text-amber-300, main .text-amber-400 { color: #b45309 !important; }
+        main .text-red-200, main .text-red-300, main .text-red-400 { color: #b91c1c !important; }
+        main .bg-sky-500\\/10 { background-color: #e0f2fe !important; border-color: #7dd3fc !important; }
+        main .bg-amber-500\\/10 { background-color: #fef3c7 !important; border-color: #fcd34d !important; }
+        main .bg-emerald-950\\/30 { background-color: #ecfdf5 !important; border-color: #6ee7b7 !important; }
+        main .bg-red-500\\/10, main .bg-red-950\\/60 { background-color: #fee2e2 !important; border-color: #fca5a5 !important; }
+        main button.bg-slate-800 { background-color: #e2e8f0 !important; color: #1e293b !important; border-color: #cbd5e1 !important; }
+        main button.bg-slate-800:hover { background-color: #cbd5e1 !important; }
+        main .bg-slate-950\\/90 button { color: #f8fafc !important; background-color: rgba(15, 23, 42, 0.9) !important; border-color: #475569 !important; }
+        main input, main select, main textarea { background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+        main .bg-gradient-to-r.from-sky-500.to-emerald-500 { color: #ffffff !important; box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.45); }
+        @keyframes fsPushup { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+        @keyframes fsPushupArm { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(20px); } }
+        @keyframes fsSquatHip { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+        @keyframes fsSquatBody { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-10px, 24px); } }
+        @keyframes fsRaiseArm { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-22deg); } }
+        @keyframes fsPlankBreath { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(1.5px); } }
+        @keyframes fsPulseDot { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.45; } }
+        @keyframes fsBridge { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-13deg); } }
+        @keyframes fsMarchLeft { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-42deg); } }
+        @keyframes fsMarchRight { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(0deg); } }
+        @keyframes fsCatCow { 0%, 100% { d: path("M76 62 Q111 42 146 62"); } 50% { d: path("M76 62 Q111 78 146 62"); } }
+        @keyframes fsBalance { 0%, 100% { transform: rotate(0deg); } 33% { transform: rotate(1.5deg); } 66% { transform: rotate(-1.5deg); } }
+        @keyframes fsRunBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+        @keyframes fsRunArmA { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+        @keyframes fsRunLegA { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-30deg); } }
+        @keyframes fsRunLegB { 0%, 100% { transform: rotate(-30deg); } 50% { transform: rotate(24deg); } }
+        @keyframes fsLungeHip { 0%, 100% { transform: translateY(-12px); } 50% { transform: translateY(4px); } }
+        @keyframes fsLungeFrontShin { 0%, 100% { transform: scaleY(1.1); transform-origin: 138px 100px; } 50% { transform: scaleY(0.95); transform-origin: 138px 100px; } }
+        @keyframes fsLungeBackShin { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(2px); } }
+        @keyframes fsClimbA { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-42px, -8px); } }
+        @keyframes fsClimbB { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(42px, 8px); } }
+        @keyframes fsBurpeePhase1 { 0%, 32% { opacity: 1; } 33%, 100% { opacity: 0; } }
+        @keyframes fsBurpeePhase2 { 0%, 32% { opacity: 0; } 33%, 65% { opacity: 1; } 66%, 100% { opacity: 0; } }
+        @keyframes fsBurpeePhase3 { 0%, 65% { opacity: 0; } 66%, 100% { opacity: 1; } }
+        @keyframes fsBirdArm { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+        @keyframes fsBirdLeg { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
       `}</style>
 
-      {/* 全域動作示範彈窗（訓練執行頁面也能直接呼叫） */}
       {activeExerciseModal && currentPage !== 'exercises' && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setActiveExerciseModal(null)}>
           <div className="bg-[#0F172A] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 space-y-4" onClick={e => e.stopPropagation()}>
@@ -3500,7 +3341,6 @@ ${summary}
         </div>
       )}
 
-      {/* 全域 Toast 通知 */}
       {toast && (
         <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 pointer-events-none flex justify-end">
           <div className={`pointer-events-auto w-full px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition ${
