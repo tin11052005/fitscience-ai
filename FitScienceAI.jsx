@@ -268,9 +268,6 @@ const SKILL_LADDERS = [
   }
 ];
 
-// ==========================================
-// 1.2 溫潤手繪風運動小插圖
-// ==========================================
 const HeroWellnessIllustration = () => (
   <svg viewBox="0 0 260 175" className="w-full h-auto" fill="none" aria-hidden="true">
     <circle cx="204" cy="44" r="24" fill="#FEF3C7" />
@@ -294,9 +291,6 @@ const HeroWellnessIllustration = () => (
   </svg>
 );
 
-// ==========================================
-// 1.5 內建純徒手動作示範動畫元件
-// ==========================================
 const ExerciseDemoVisual = ({ exerciseId, compact = false }) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [slowMode, setSlowMode] = useState(false);
@@ -395,8 +389,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // Supabase 連線設定（僅接受 Anon/Public Key）
-  const [supabaseConfig, setSupabaseConfig] = useState(() => {
+  const [supabaseConfig] = useState(() => {
     try {
       return {
         url: typeof window !== 'undefined' ? (window.localStorage.getItem('fs_sb_url') || DEFAULT_SUPABASE_URL) : DEFAULT_SUPABASE_URL,
@@ -408,12 +401,10 @@ export default function App() {
   });
   const [supabaseSession, setSupabaseSession] = useState(null);
   const [cloudStatus, setCloudStatus] = useState('disconnected');
-  const [cloudError, setCloudError] = useState('');
   const [authMode, setAuthMode] = useState('login');
   const [authForm, setAuthForm] = useState({ email: '', password: '' });
   const [authLoading, setAuthLoading] = useState(false);
 
-  // 使用者與個人資料
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState({
     name: '訪客運動者',
@@ -430,7 +421,6 @@ export default function App() {
     injuries: ''
   });
 
-  // 六大體適能評估
   const [assessment, setAssessment] = useState({
     cardioSteps: 48,
     squats: 18,
@@ -441,38 +431,20 @@ export default function App() {
     updatedAt: '示範基準值（可重新測驗覆蓋）',
     isDemo: true
   });
-  const [assessmentHistory, setAssessmentHistory] = useState([
-    {
-      id: 'demo-assess-1',
-      recordedAt: new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10),
-      cardioSteps: 42,
-      squats: 15,
-      pushups: 8,
-      plankSec: 32,
-      flexibilityCm: null,
-      balanceSec: 22,
-      isDemo: true
-    }
-  ]);
-  const [retestIntervalWeeks, setRetestIntervalWeeks] = useState(4);
 
-  // 動作資料庫篩選
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('全部');
   const [activeExerciseModal, setActiveExerciseModal] = useState(null);
 
-  // AI 課表狀態
   const [workoutPlan, setWorkoutPlan] = useState(null);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
 
-  // Gemini API 設定（僅供本機備援，一般用戶設定頁已隱藏）
-  const [geminiApiKey, setGeminiApiKey] = useState(() => (
+  const [geminiApiKey] = useState(() => (
     typeof window !== 'undefined' ? (window.localStorage.getItem('fs_gemini_key') || '') : ''
   ));
   const [aiAnalysisResult, setAiAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  // AI 影片動作校正狀態
   const [formCheckExerciseId, setFormCheckExerciseId] = useState('squat');
   const [formVideoUrl, setFormVideoUrl] = useState(null);
   const [extractedFrames, setExtractedFrames] = useState([]);
@@ -480,21 +452,15 @@ export default function App() {
   const [isCheckingForm, setIsCheckingForm] = useState(false);
   const [formCheckResult, setFormCheckResult] = useState(null);
 
-  // 訓練執行播放器狀態
   const [activeDayIndex, setActiveDayIndex] = useState(0);
   const [completedExercises, setCompletedExercises] = useState({});
   const [useEasyVersion, setUseEasyVersion] = useState(false);
   const [restSeconds, setRestSeconds] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [workoutLogForm, setWorkoutLogForm] = useState({
-    rpe: 6,
-    fatigue: 4,
-    soreness: 3,
-    recovery: 7,
-    notes: ''
+    rpe: 6, fatigue: 4, soreness: 3, recovery: 7, notes: ''
   });
 
-  // 新功能 1：倒數計時音效／震動開關
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try {
       const saved = typeof window !== 'undefined' ? window.localStorage.getItem(SOUND_STORAGE_KEY) : null;
@@ -505,7 +471,6 @@ export default function App() {
   });
   const audioCtxRef = useRef(null);
 
-  // 新功能 2：未完成紀錄與自動負荷調節（Auto-regulation）
   const [exerciseAdjustments, setExerciseAdjustments] = useState(() => {
     try {
       const raw = typeof window !== 'undefined' ? window.localStorage.getItem(ADJUST_STORAGE_KEY) : null;
@@ -514,24 +479,17 @@ export default function App() {
       return {};
     }
   });
-  const [adjustModalTarget, setAdjustModalTarget] = useState(null); // { index, exercise }
+  const [adjustModalTarget, setAdjustModalTarget] = useState(null);
   const [selectedAdjustReason, setSelectedAdjustReason] = useState('fatigue');
 
-  // 訓練歷史紀錄
   const [workoutHistory, setWorkoutHistory] = useState(DEMO_HISTORY);
-
-  // 身體組成紀錄與私人本機照片
   const [bodyRecords, setBodyRecords] = useState(DEMO_BODY_RECORDS);
   const [bodyForm, setBodyForm] = useState({
     weight: '', bodyFat: '', waist: '', hip: '', arm: '', thigh: ''
   });
   const [privatePhotos, setPrivatePhotos] = useState([]);
-
-  // 徒手技巧進階目前階段
   const [skillProgress, setSkillProgress] = useState({
-    pushup_skill: 1,
-    squat_skill: 1,
-    core_skill: 1
+    pushup_skill: 1, squat_skill: 1, core_skill: 1
   });
 
   const showToast = (message, type = 'info') => {
@@ -541,19 +499,14 @@ export default function App() {
     }, 3800);
   };
 
-  // Web Audio API 音效提醒
   const playBeep = (freq = 880, durationMs = 140, gainValue = 0.14) => {
     if (!soundEnabled || typeof window === 'undefined') return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioContextClass();
-      }
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioContextClass();
       const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -565,7 +518,7 @@ export default function App() {
       osc.start();
       osc.stop(ctx.currentTime + durationMs / 1000);
     } catch {
-      // 忽略瀏覽器音效限制錯誤
+      // 忽略音效限制
     }
   };
 
@@ -573,35 +526,26 @@ export default function App() {
     playBeep(1046, 180, 0.18);
     setTimeout(() => playBeep(1318, 260, 0.18), 210);
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try {
-        navigator.vibrate([180, 90, 240]);
-      } catch {
-        // 忽略不支援震動的裝置
-      }
+      try { navigator.vibrate([180, 90, 240]); } catch {}
     }
     showToast('休息時間結束，可以開始下一組囉！', 'success');
   };
 
-  // 儲存自動調整設定至 localStorage
   const persistAdjustments = (nextMap) => {
     setExerciseAdjustments(nextMap);
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(ADJUST_STORAGE_KEY, JSON.stringify(nextMap));
       }
-    } catch {
-      // 忽略儲存空間限制
-    }
+    } catch {}
   };
 
-  // 套用未完成原因並自動調整下次強度
   const applyExerciseAdjustment = () => {
     if (!adjustModalTarget) return;
     const { exercise } = adjustModalTarget;
     const reasonObj = ADJUST_REASONS.find(r => r.id === selectedAdjustReason) || ADJUST_REASONS[0];
     const currentSets = Number(exercise.sets) || 3;
     const currentRest = Number(exercise.restSec) || 45;
-
     let nextSets = Math.max(1, currentSets - 1);
     let nextRest = currentRest + 15;
     let forceEasy = false;
@@ -633,7 +577,6 @@ export default function App() {
     showToast(`已記錄「${exercise.name}」未完成（${reasonObj.label}），下次自動調整為 ${nextSets} 組 / 休 ${nextRest}s`, 'info');
   };
 
-  // 恢復單一動作原始目標
   const resetExerciseAdjustment = (exerciseName) => {
     const nextMap = { ...exerciseAdjustments };
     delete nextMap[exerciseName];
@@ -641,9 +584,6 @@ export default function App() {
     showToast(`已恢復「${exerciseName}」原始課表目標`, 'success');
   };
 
-  // ==========================================
-  // Supabase REST API 輕量連線輔助函式
-  // ==========================================
   const isSupabaseConfigured = Boolean(supabaseConfig.url.trim() && supabaseConfig.anonKey.trim());
 
   const getSbHeaders = (accessToken = supabaseSession?.access_token) => ({
@@ -653,47 +593,17 @@ export default function App() {
   });
 
   const sbFetch = async (path, options = {}) => {
-    if (!isSupabaseConfigured) {
-      throw new Error('尚未設定 Supabase Project URL 與 Anon Key');
-    }
+    if (!isSupabaseConfigured) throw new Error('尚未設定 Supabase Project URL 與 Anon Key');
     const baseUrl = supabaseConfig.url.trim().replace(/\/$/, '');
     const res = await fetch(`${baseUrl}${path}`, {
       ...options,
-      headers: {
-        ...getSbHeaders(options.token),
-        ...(options.headers || {})
-      }
+      headers: { ...getSbHeaders(options.token), ...(options.headers || {}) }
     });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-    if (!res.ok) {
-      const msg = data?.msg || data?.error_description || data?.message || `HTTP ${res.status}`;
-      throw new Error(msg);
-    }
+    if (!res.ok) throw new Error(data?.msg || data?.error_description || data?.message || `HTTP ${res.status}`);
     return data;
-  };
-
-  const testSupabaseConnection = async () => {
-    const cleanUrl = supabaseConfig.url.trim().replace(/\/$/, '');
-    const cleanKey = supabaseConfig.anonKey.trim();
-    if (!cleanUrl || !cleanKey) {
-      setCloudStatus('disconnected');
-      return;
-    }
-    setCloudStatus('testing');
-    setCloudError('');
-    try {
-      const res = await fetch(`${cleanUrl}/rest/v1/exercises?select=id&limit=1`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', apikey: cleanKey }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setCloudStatus('connected');
-    } catch (err) {
-      setCloudStatus('error');
-      setCloudError(err?.message || '無法連線至 Supabase');
-    }
   };
 
   const loadUserDataFromSupabase = async (session) => {
@@ -712,60 +622,31 @@ export default function App() {
       if (profiles?.[0]) {
         const p = profiles[0];
         setProfile({
-          name: p.name || session.user.email,
-          age: p.age ?? '',
-          height: p.height ?? '',
-          weight: p.weight ?? '',
-          sex: p.sex || '不提供',
-          experience: p.experience || '初學者',
-          dailyActivity: p.daily_activity || '中等（久坐＋日常步行）',
-          daysPerWeek: p.days_per_week || 3,
-          minutesPerSession: p.minutes_per_session || 30,
-          primaryGoal: p.primary_goal || 'strength',
-          secondaryGoals: p.secondary_goals || [],
-          injuries: p.injuries || ''
+          name: p.name || session.user.email, age: p.age ?? '', height: p.height ?? '', weight: p.weight ?? '',
+          sex: p.sex || '不提供', experience: p.experience || '初學者', dailyActivity: p.daily_activity || '中等（久坐＋日常步行）',
+          daysPerWeek: p.days_per_week || 3, minutesPerSession: p.minutes_per_session || 30,
+          primaryGoal: p.primary_goal || 'strength', secondaryGoals: p.secondary_goals || [], injuries: p.injuries || ''
         });
       }
       if (assessments?.[0]) {
         const a = assessments[0];
         setAssessment({
-          cardioSteps: a.cardio_steps,
-          squats: a.squats,
-          pushups: a.pushups,
-          plankSec: a.plank_sec,
-          flexibilityCm: a.flexibility_cm,
-          balanceSec: a.balance_sec,
-          updatedAt: new Date(a.recorded_at).toLocaleDateString('zh-TW'),
-          isDemo: false
+          cardioSteps: a.cardio_steps, squats: a.squats, pushups: a.pushups, plankSec: a.plank_sec,
+          flexibilityCm: a.flexibility_cm, balanceSec: a.balance_sec,
+          updatedAt: new Date(a.recorded_at).toLocaleDateString('zh-TW'), isDemo: false
         });
       }
       if (Array.isArray(sessions) && sessions.length > 0) {
         setWorkoutHistory(sessions.map(s => ({
-          id: s.id,
-          date: s.session_date,
-          title: s.title,
-          durationMin: s.duration_min,
-          completedSets: s.completed_sets,
-          plannedSets: s.planned_sets,
-          rpe: s.rpe,
-          fatigue: s.fatigue,
-          soreness: s.soreness,
-          recovery: s.recovery,
-          notes: s.notes,
-          isDemo: false
+          id: s.id, date: s.session_date, title: s.title, durationMin: s.duration_min,
+          completedSets: s.completed_sets, plannedSets: s.planned_sets,
+          rpe: s.rpe, fatigue: s.fatigue, soreness: s.soreness, recovery: s.recovery, notes: s.notes, isDemo: false
         })));
       }
       if (Array.isArray(body) && body.length > 0) {
         setBodyRecords(body.map(b => ({
-          id: b.id,
-          date: b.record_date,
-          weight: b.weight,
-          bodyFat: b.body_fat,
-          waist: b.waist,
-          hip: b.hip,
-          arm: b.arm,
-          thigh: b.thigh,
-          isDemo: false
+          id: b.id, date: b.record_date, weight: b.weight, bodyFat: b.body_fat,
+          waist: b.waist, hip: b.hip, arm: b.arm, thigh: b.thigh, isDemo: false
         })));
       }
       if (Array.isArray(skills) && skills.length > 0) {
@@ -846,18 +727,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
-  useEffect(() => {
-    if (supabaseConfig.url.trim() && supabaseConfig.anonKey.trim() && cloudStatus === 'disconnected') {
-      testSupabaseConnection();
-    }
-  }, []);
-
-  // 組間休息倒數計時器（含 3-2-1 音效與時間到提醒）
   useEffect(() => {
     if (!isTimerRunning) return;
     if (restSeconds <= 0) {
@@ -868,9 +740,7 @@ export default function App() {
     const timer = setInterval(() => {
       setRestSeconds(prev => {
         const next = prev > 0 ? prev - 1 : 0;
-        if (next > 0 && next <= 3) {
-          playBeep(740, 110, 0.12);
-        }
+        if (next > 0 && next <= 3) playBeep(740, 110, 0.12);
         return next;
       });
     }, 1000);
@@ -924,23 +794,15 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
     }).catch(() => null);
-
     if (proxyRes) {
       const proxyData = await proxyRes.json().catch(() => ({}));
       if (proxyRes.ok && proxyData?.text) return proxyData.text;
-      if (!cleanKey && proxyRes.status !== 404) {
-        throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
-      }
+      if (!cleanKey && proxyRes.status !== 404) throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
     }
-
     if (!cleanKey) throw new Error('尚未設定 Gemini API Key');
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-      }
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }) }
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
@@ -952,35 +814,23 @@ export default function App() {
     const parts = [
       { text: promptText },
       ...frames.map(f => ({
-        inline_data: {
-          mime_type: 'image/jpeg',
-          data: f.dataUrl.replace(/^data:image\/jpeg;base64,/, '')
-        }
+        inline_data: { mime_type: 'image/jpeg', data: f.dataUrl.replace(/^data:image\/jpeg;base64,/, '') }
       }))
     ];
-
     const proxyRes = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts }] })
     }).catch(() => null);
-
     if (proxyRes) {
       const proxyData = await proxyRes.json().catch(() => ({}));
       if (proxyRes.ok && proxyData?.text) return proxyData.text;
-      if (!cleanKey && proxyRes.status !== 404) {
-        throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
-      }
+      if (!cleanKey && proxyRes.status !== 404) throw new Error(proxyData?.error || `Gemini 代理 HTTP ${proxyRes.status}`);
     }
-
     if (!cleanKey) throw new Error('尚未設定 Gemini API Key');
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }] })
-      }
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }] }) }
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
@@ -994,7 +844,6 @@ export default function App() {
     video.muted = true;
     video.playsInline = true;
     video.crossOrigin = 'anonymous';
-
     video.onloadedmetadata = async () => {
       const duration = video.duration;
       if (!duration || !Number.isFinite(duration)) {
@@ -1010,14 +859,10 @@ export default function App() {
       canvas.height = Math.round((video.videoHeight || 270) * scale);
       const ctx = canvas.getContext('2d');
       const frames = [];
-
       try {
         for (const r of ratios) {
           const targetTime = Math.min(duration - 0.1, Math.max(0, duration * r));
-          await new Promise((resSeek) => {
-            video.currentTime = targetTime;
-            video.onseeked = () => resSeek();
-          });
+          await new Promise((resSeek) => { video.currentTime = targetTime; video.onseeked = () => resSeek(); });
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
           frames.push({ time: `${targetTime.toFixed(1)}s`, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
         }
@@ -1033,84 +878,239 @@ export default function App() {
     };
   });
 
+  // ==========================================
+  // 第三階段個人化規則引擎 v2
+  // ==========================================
+  const analyzeRecoveryAndProgression = (historyList = []) => {
+    const valid = (historyList || [])
+      .filter(w => w && (typeof w.fatigue === 'number' || typeof w.recovery === 'number' || typeof w.rpe === 'number'))
+      .slice()
+      .sort((a, b) => new Date(b.date || b.session_date || 0) - new Date(a.date || a.session_date || 0))
+      .slice(0, 3);
+    if (valid.length < 3) {
+      return {
+        isDeload: false,
+        allowBonus: valid.length === 0,
+        summary: valid.length === 0
+          ? '尚無歷史訓練紀錄，採保守基準強度開始。'
+          : `目前僅有 ${valid.length} 筆紀錄（未滿 3 筆），採保守策略暫不自動提高負荷。`
+      };
+    }
+    const avgFatigue = valid.reduce((s, w) => s + (Number(w.fatigue) || 5), 0) / valid.length;
+    const avgRecovery = valid.reduce((s, w) => s + (Number(w.recovery) || 6), 0) / valid.length;
+    const avgSoreness = valid.reduce((s, w) => s + (Number(w.soreness) || 4), 0) / valid.length;
+    const avgRpe = valid.reduce((s, w) => s + (Number(w.rpe) || 6), 0) / valid.length;
+    const avgCompletionRate = valid.reduce((s, w) => {
+      const done = Number(w.completedSets ?? w.completed_sets ?? 0);
+      const plan = Number(w.plannedSets ?? w.planned_sets ?? 1) || 1;
+      return s + Math.min(1, done / plan);
+    }, 0) / valid.length;
+    const isDeload = avgFatigue >= 7 || avgRecovery <= 4 || avgSoreness >= 7.5;
+    const isProgress = !isDeload && avgCompletionRate >= 0.9 && avgRpe <= 7.5 && avgRecovery >= 7;
+    return {
+      isDeload,
+      allowBonus: !isDeload,
+      summary: isDeload
+        ? `近 3 次平均疲勞 ${avgFatigue.toFixed(1)}／恢復 ${avgRecovery.toFixed(1)}，自動進入減量恢復模式。`
+        : isProgress
+          ? `近 3 次完成率 ${Math.round(avgCompletionRate * 100)}%、RPE ${avgRpe.toFixed(1)}，狀態良好可維持或微幅進階。`
+          : `近 3 次平均疲勞 ${avgFatigue.toFixed(1)}／恢復 ${avgRecovery.toFixed(1)}，建議維持目前強度並穩定動作品質。`
+    };
+  };
+
+  const resolveEffectiveLevel = () => {
+    const expMap = { '初學者': 0, '中階': 1, '進階': 2 };
+    const claimed = expMap[profile.experience] ?? 0;
+    const squatScore = (assessment.squats || 0) >= 25 ? 2 : (assessment.squats || 0) >= 12 ? 1 : 0;
+    const pushupScore = (assessment.pushups || 0) >= 20 ? 2 : (assessment.pushups || 0) >= 8 ? 1 : 0;
+    const plankScore = (assessment.plankSec || 0) >= 60 ? 2 : (assessment.plankSec || 0) >= 30 ? 1 : 0;
+    const assessedAvg = (squatScore + pushupScore + plankScore) / 3;
+    const assessedLevel = assessedAvg >= 1.55 ? 2 : assessedAvg >= 0.8 ? 1 : 0;
+    const finalLevel = Math.min(claimed, assessedLevel);
+    return finalLevel === 2 ? 'hard' : finalLevel === 1 ? 'mid' : 'easy';
+  };
+
+  const detectWeakestAreas = () => {
+    const scores = [
+      { label: '心肺耐力', category: '心肺', ratio: (assessment.cardioSteps || 0) / 60 },
+      { label: '下肢肌力', category: '下肢', ratio: (assessment.squats || 0) / 30 },
+      { label: '上肢肌耐力', category: '上肢推', ratio: (assessment.pushups || 0) / 25 },
+      { label: '核心穩定', category: '核心', ratio: (assessment.plankSec || 0) / 90 },
+      { label: '平衡能力', category: '平衡', ratio: (assessment.balanceSec || 0) / 45 }
+    ];
+    return scores.sort((a, b) => a.ratio - b.ratio).slice(0, 2);
+  };
+
+  const isExerciseUnsafe = (ex, injuryText) => {
+    if (!injuryText) return false;
+    const text = injuryText.toLowerCase();
+    const safetyMap = {
+      pushup: ['手腕', '腕', '肩'],
+      squat: ['膝'],
+      lunge: ['膝', '踝'],
+      jumping_jack: ['膝', '踝'],
+      burpee: ['手腕', '腕', '膝', '腰', '下背'],
+      mountain_climber: ['手腕', '腕', '肩', '腰'],
+      plank: ['肩', '腰', '下背'],
+      cat_cow: ['手腕', '膝'],
+      bird_dog: ['手腕', '膝', '腰'],
+      prone_ytw: ['肩', '腰', '下背'],
+      single_leg_balance: ['踝']
+    };
+    return (safetyMap[ex.id] || []).some(k => text.includes(k));
+  };
+
+  const getRoleByCategory = (cat) => {
+    if (cat === '活動度') return 'mobility';
+    if (cat === '平衡') return 'balance';
+    if (cat === '核心') return 'core';
+    if (cat === '背部啟動' || cat === '心肺') return 'accessory';
+    return 'main';
+  };
+
+  const getSetsForRole = (role, mins, isRecoveryDay, isDeload) => {
+    if (isRecoveryDay || role === 'mobility' || role === 'balance') return 2;
+    let base = mins <= 25 ? 2 : mins >= 55 ? 4 : 3;
+    if (role === 'core' || role === 'accessory') base = Math.min(base, 3);
+    if (isDeload) base = Math.max(2, base - 1);
+    return base;
+  };
+
+  const getIntensityForRole = (role, isRecoveryDay, isDeload) => {
+    if (isRecoveryDay) return 'RPE 3–5（主動恢復）';
+    if (isDeload) return 'RPE 5（減量恢復）';
+    if (role === 'mobility') return '溫和伸展・無痛幅度';
+    if (role === 'balance') return '控制穩定優先';
+    if (role === 'core') return 'RPE 5–7';
+    return 'RPE 6–8';
+  };
+
   const generateRuleBasedPlan = async () => {
     setIsGeneratingPlan(true);
     const goalObj = TRAINING_GOALS.find(g => g.id === profile.primaryGoal) || TRAINING_GOALS[0];
     const mins = Number(profile.minutesPerSession) || 30;
     const daysCount = Math.max(2, Math.min(5, Number(profile.daysPerWeek) || 3));
-    const hasInjury = Boolean(profile.injuries && profile.injuries.trim());
+    const injuryText = (profile.injuries || '').trim();
+    const effectiveLevel = resolveEffectiveLevel();
+    const weakestAreas = detectWeakestAreas();
+    const recovery = analyzeRecoveryAndProgression(workoutHistory);
+    const isDeload = recovery.isDeload;
 
-    const dayTemplates = [
-      {
-        day: 'Day 1',
-        theme: '全身啟動與基礎控制',
-        warmup: '貓牛式 8 次 + 原地輕踏步 2 分鐘',
-        cooldown: '全身伸展與腹式呼吸 3 分鐘',
-        exercises: [
-          { name: '徒手深蹲', easy: '半蹲控制幅度', sets: 3, reps: '10–12 次', restSec: 60, rpe: 'RPE 6–7' },
-          { name: '徒手伏地挺身', easy: '跪姿伏地挺身', sets: 3, reps: '6–10 次', restSec: 60, rpe: 'RPE 6–7' },
-          { name: '俯臥 Y-T-W 背部啟動', easy: '短槓桿 W 字抬舉', sets: 3, reps: '每姿勢 6–8 次', restSec: 45, rpe: 'RPE 5–6' },
-          { name: '前臂棒式', easy: '跪姿前臂棒式', sets: 3, reps: '25–40 秒', restSec: 45, rpe: 'RPE 6' }
-        ]
-      },
-      {
-        day: 'Day 2',
-        theme: '心肺耐力、核心穩定與平衡',
-        warmup: '開合跳 30 秒 + 肩髖繞環 2 分鐘',
-        cooldown: '腿後側與髖屈肌伸展 3 分鐘',
-        exercises: [
-          { name: '高抬腿低衝擊踏步', easy: '慢節奏踏步', sets: 3, reps: '45 秒', restSec: 45, rpe: 'RPE 6' },
-          { name: '臀橋', easy: '短程雙腳臀橋', sets: 3, reps: '12–15 次', restSec: 45, rpe: 'RPE 6–7' },
-          { name: '鳥狗式核心穩定', easy: '僅單獨抬腿或舉手', sets: 3, reps: '每側 8 次', restSec: 45, rpe: 'RPE 5–6' },
-          { name: '單腳站立平衡', easy: '單手輕扶牆面輔助', sets: 2, reps: '每側 30 秒', restSec: 30, rpe: 'RPE 5' }
-        ]
-      },
-      {
-        day: 'Day 3',
-        theme: '下肢控制、全身整合與活動度',
-        warmup: '貓牛式 8 次 + 徒手深蹲熱身 8 次',
-        cooldown: '背部與臀部伸展 4 分鐘',
-        exercises: [
-          { name: '徒手交替弓箭步', easy: '扶牆輔助後跨步弓箭步', sets: 3, reps: '每側 8–10 次', restSec: 60, rpe: 'RPE 6–7' },
-          { name: '登山者核心跑', easy: '慢速控制版登山者', sets: 3, reps: '30 秒', restSec: 45, rpe: 'RPE 6–7' },
-          { name: '開合跳', easy: '低衝擊交替側跨步開合', sets: 3, reps: '30–40 秒', restSec: 45, rpe: 'RPE 6' },
-          { name: '前臂棒式', easy: '跪姿前臂棒式', sets: 2, reps: '30–45 秒', restSec: 45, rpe: 'RPE 6' }
-        ]
+    const splitTemplates = {
+      2: [
+        { day: 'Day 1', theme: '全身推蹲與核心啟動', isRecoveryDay: false, warmup: '貓牛式 8 次 + 原地輕踏步 2 分鐘', cooldown: '全身伸展與腹式呼吸 3 分鐘', categories: ['上肢推', '下肢', '核心'] },
+        { day: 'Day 2', theme: '髖主導、心肺與平衡', isRecoveryDay: false, warmup: '開合跳 30 秒 + 肩髖繞環 2 分鐘', cooldown: '腿後側與髖屈肌伸展 3 分鐘', categories: ['下肢', '心肺', '平衡'] }
+      ],
+      3: [
+        { day: 'Day 1', theme: '全身啟動與基礎控制', isRecoveryDay: false, warmup: '貓牛式 8 次 + 原地輕踏步 2 分鐘', cooldown: '全身伸展 3 分鐘', categories: ['上肢推', '下肢', '背部啟動', '核心'] },
+        { day: 'Day 2', theme: '心肺耐力、核心穩定與平衡', isRecoveryDay: false, warmup: '開合跳 30 秒 + 肩髖繞環 2 分鐘', cooldown: '腿後側伸展 3 分鐘', categories: ['心肺', '下肢', '背部啟動', '平衡'] },
+        { day: 'Day 3', theme: '下肢控制、全身整合與活動度', isRecoveryDay: false, warmup: '貓牛式 8 次 + 深蹲熱身 8 次', cooldown: '背部與臀部伸展 4 分鐘', categories: ['下肢', '核心', '心肺', '活動度'] }
+      ],
+      4: [
+        { day: 'Day 1', theme: '上肢推力與背部啟動', isRecoveryDay: false, warmup: '肩髖繞環 2 分鐘 + 貓牛式 8 次', cooldown: '胸肩伸展 3 分鐘', categories: ['上肢推', '背部啟動', '核心'] },
+        { day: 'Day 2', theme: '下肢膝／髖主導與平衡', isRecoveryDay: false, warmup: '原地踏步 2 分鐘 + 徒手深蹲 8 次', cooldown: '腿後與臀部伸展 3 分鐘', categories: ['下肢', '下肢', '平衡'] },
+        { day: 'Day 3', theme: '核心代謝與心肺耐力', isRecoveryDay: false, warmup: '低衝擊開合 30 秒', cooldown: '腹式呼吸與貓牛式 3 分鐘', categories: ['心肺', '核心', '活動度'] },
+        { day: 'Day 4', theme: '全身動作整合訓練', isRecoveryDay: false, warmup: '貓牛式 8 次 + 輕踏步 2 分鐘', cooldown: '全身伸展 4 分鐘', categories: ['上肢推', '下肢', '背部啟動', '核心'] }
+      ],
+      5: [
+        { day: 'Day 1', theme: '上肢推力與背部啟動', isRecoveryDay: false, warmup: '肩繞環 2 分鐘 + 靠牆伏地挺身 6 次', cooldown: '胸肩伸展 4 分鐘', categories: ['上肢推', '背部啟動', '核心', '活動度'] },
+        { day: 'Day 2', theme: '下肢肌力與單邊控制', isRecoveryDay: false, warmup: '原地踏步 2 分鐘 + 深蹲熱身', cooldown: '腿後與臀部伸展 4 分鐘', categories: ['下肢', '下肢', '平衡', '核心'] },
+        { day: 'Day 3', theme: '主動恢復與活動度', isRecoveryDay: true, warmup: '溫和深呼吸與肩頸放鬆 2 分鐘', cooldown: '全身靜態伸展 5 分鐘', categories: ['活動度', '背部啟動', '平衡', '心肺'] },
+        { day: 'Day 4', theme: '後鏈啟動與核心穩定', isRecoveryDay: false, warmup: '貓牛式 8 次 + 臀橋熱身', cooldown: '下背與髖屈肌伸展 4 分鐘', categories: ['下肢', '背部啟動', '核心', '心肺'] },
+        { day: 'Day 5', theme: '全身技巧整合訓練', isRecoveryDay: false, warmup: '開合跳 30 秒 + 深蹲熱身', cooldown: '全身伸展與放鬆 4 分鐘', categories: ['上肢推', '下肢', '核心', '心肺'] }
+      ]
+    };
+
+    const chosenSplit = splitTemplates[daysCount] || splitTemplates[3];
+    const warmupMin = mins <= 25 ? 3 : mins >= 55 ? 5 : 4;
+    const cooldownMin = mins <= 25 ? 2 : mins >= 55 ? 5 : 3;
+
+    const selectedDays = chosenSplit.map((tpl) => {
+      const usedIds = new Set();
+      const skippedWarnings = [];
+      const exercises = [];
+
+      const pickSafe = (category) => {
+        const sameCat = EXERCISES.filter(e => e.category === category && !usedIds.has(e.id) && !isExerciseUnsafe(e, injuryText));
+        if (sameCat.length > 0) return sameCat[0];
+        const anySafe = EXERCISES.filter(e => !usedIds.has(e.id) && !isExerciseUnsafe(e, injuryText));
+        if (anySafe.length > 0) return anySafe[0];
+        return null;
+      };
+
+      tpl.categories.forEach((cat) => {
+        const ex = pickSafe(cat);
+        if (!ex) {
+          skippedWarnings.push(`因傷病限制（「${injuryText}」），已安全取消「${cat}」項目。`);
+          return;
+        }
+        usedIds.add(ex.id);
+        const role = getRoleByCategory(ex.category);
+        const adj = exerciseAdjustments[ex.name];
+        const baseSets = getSetsForRole(role, mins, tpl.isRecoveryDay, isDeload);
+        const restSec = adj?.restSec || (tpl.isRecoveryDay ? 30 : role === 'mobility' || role === 'balance' ? 30 : 60);
+        exercises.push({
+          name: effectiveLevel === 'easy' ? ex.progression.easy : effectiveLevel === 'hard' && !tpl.isRecoveryDay && !isDeload ? ex.progression.hard : ex.name,
+          rawName: ex.name,
+          easy: ex.progression.easy,
+          sets: adj?.sets || baseSets,
+          reps: role === 'mobility' ? '8–10 次' : role === 'balance' ? '每側 30 秒' : effectiveLevel === 'hard' ? '10–15 次' : '8–12 次',
+          restSec,
+          rpe: getIntensityForRole(role, tpl.isRecoveryDay, isDeload),
+          adjustedFrom: adj?.reasonLabel || null,
+          isBonus: false
+        });
+      });
+
+      if (mins >= 55 && !tpl.isRecoveryDay && recovery.allowBonus && !isDeload && exercises.length < 5) {
+        const weakCats = weakestAreas.map(w => w.category);
+        const bonus = EXERCISES.find(e => weakCats.includes(e.category) && !usedIds.has(e.id) && !isExerciseUnsafe(e, injuryText));
+        if (bonus) {
+          const role = getRoleByCategory(bonus.category);
+          exercises.push({
+            name: effectiveLevel === 'easy' ? bonus.progression.easy : bonus.name,
+            rawName: bonus.name,
+            easy: bonus.progression.easy,
+            sets: 2,
+            reps: '10–12 次',
+            restSec: 45,
+            rpe: getIntensityForRole(role, false, false),
+            adjustedFrom: null,
+            isBonus: true
+          });
+        }
       }
-    ];
 
-    const selectedDays = Array.from({ length: daysCount }, (_, i) => {
-      const tpl = dayTemplates[i % dayTemplates.length];
+      const mainSec = exercises.reduce((sum, ex) => sum + ex.sets * (40 + ex.restSec) + 30, 0);
+      const estimatedMin = Math.round(warmupMin + cooldownMin + mainSec / 60);
+
       return {
         ...tpl,
-        day: `Day ${i + 1}`,
-        exercises: tpl.exercises.map(ex => {
-          const adj = exerciseAdjustments[ex.name];
-          if (!adj) return ex;
-          return {
-            ...ex,
-            sets: adj.sets,
-            restSec: adj.restSec,
-            adjustedFrom: adj.reasonLabel
-          };
-        })
+        estimatedMin,
+        rpeText: tpl.isRecoveryDay ? 'RPE 3–5（低強度恢復）' : isDeload ? 'RPE 5（減量恢復）' : effectiveLevel === 'hard' ? 'RPE 6–8' : 'RPE 5.5–7.5',
+        skippedWarnings,
+        exercises
       };
     });
 
-    const fallbackPlan = {
+    const levelLabel = effectiveLevel === 'hard' ? '進階控制' : effectiveLevel === 'mid' ? '中階穩定' : '初階基礎';
+    const planObj = {
       generatedAt: new Date().toLocaleString('zh-TW'),
-      sourceLabel: '本地運動科學規則引擎產生（已套用自動負荷調節）',
+      sourceLabel: `FitScience AI 個人化規則引擎 v2（${levelLabel}）`,
       primaryGoalName: goalObj.title,
       minutesPerSession: mins,
-      injuryNote: hasInjury ? `已偵測舊傷/限制紀錄：「${profile.injuries}」，建議全程以無痛範圍執行並優先使用簡化版。` : null,
+      levelLabel,
+      weakestText: weakestAreas.map(w => w.label).join('、'),
+      recoverySummary: recovery.summary,
+      injuryNote: injuryText ? `已偵測舊傷/限制紀錄：「${injuryText}」，已自動排除衝突動作。` : null,
       days: selectedDays
     };
-    setWorkoutPlan(fallbackPlan);
+    setWorkoutPlan(planObj);
     setActiveDayIndex(0);
     setCompletedExercises({});
-    await savePlanToSupabase(fallbackPlan);
+    await savePlanToSupabase(planObj);
     setIsGeneratingPlan(false);
-    showToast('已依您的個人條件與調整紀錄產生純徒手週課表！', 'success');
+    showToast(`已依您的條件產生 ${daysCount} 天個人化純徒手課表（${levelLabel}）！`, 'success');
   };
 
   const navGroups = [
@@ -1169,16 +1169,12 @@ export default function App() {
           </div>
         </div>
       </section>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {TRAINING_GOALS.map(goal => (
           <div key={goal.id} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
             <h3 className="font-bold text-base text-slate-900">{goal.title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{goal.desc}</p>
-            <button
-              onClick={() => { setProfile(prev => ({ ...prev, primaryGoal: goal.id })); setCurrentPage('profile'); }}
-              className="text-xs font-bold text-sky-600 flex items-center gap-1 pt-1"
-            >
+            <button onClick={() => { setProfile(prev => ({ ...prev, primaryGoal: goal.id })); setCurrentPage('profile'); }} className="text-xs font-bold text-sky-600 flex items-center gap-1 pt-1">
               設為主要目標 <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -1207,26 +1203,12 @@ export default function App() {
             </button>
           </div>
         </div>
-
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
-            <div className="text-xs text-slate-400">紀錄訓練次數</div>
-            <div className="text-2xl font-extrabold text-white">{weeklyStats.count} 次</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
-            <div className="text-xs text-slate-400">累積訓練時間</div>
-            <div className="text-2xl font-extrabold text-white">{weeklyStats.totalMin} 分</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
-            <div className="text-xs text-slate-400">課表組數達成率</div>
-            <div className="text-2xl font-extrabold text-white">{weeklyStats.completionRate}%</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
-            <div className="text-xs text-slate-400">平均 RPE 自覺強度</div>
-            <div className="text-2xl font-extrabold text-white">{weeklyStats.avgRpe || '—'}</div>
-          </div>
+          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800"><div className="text-xs text-slate-400">紀錄訓練次數</div><div className="text-2xl font-extrabold text-white">{weeklyStats.count} 次</div></div>
+          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800"><div className="text-xs text-slate-400">累積訓練時間</div><div className="text-2xl font-extrabold text-white">{weeklyStats.totalMin} 分</div></div>
+          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800"><div className="text-xs text-slate-400">課表組數達成率</div><div className="text-2xl font-extrabold text-white">{weeklyStats.completionRate}%</div></div>
+          <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800"><div className="text-xs text-slate-400">平均 RPE 自覺強度</div><div className="text-2xl font-extrabold text-white">{weeklyStats.avgRpe || '—'}</div></div>
         </div>
-
         <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-3">
           <h2 className="font-bold text-white text-sm">六大體適能概況</h2>
           <div className="h-64 w-full">
@@ -1255,6 +1237,14 @@ export default function App() {
             <input value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </label>
           <label className="space-y-1.5 text-slate-300">
+            <span>運動經驗</span>
+            <select value={profile.experience} onChange={e => setProfile({ ...profile, experience: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="初學者">初學者</option>
+              <option value="中階">中階</option>
+              <option value="進階">進階</option>
+            </select>
+          </label>
+          <label className="space-y-1.5 text-slate-300">
             <span>每週可訓練天數：{profile.daysPerWeek} 天</span>
             <input type="range" min="2" max="5" value={profile.daysPerWeek} onChange={e => setProfile({ ...profile, daysPerWeek: Number(e.target.value) })} className="w-full accent-emerald-400" />
           </label>
@@ -1262,8 +1252,8 @@ export default function App() {
             <span>每次可訓練時間：{profile.minutesPerSession} 分鐘</span>
             <input type="range" min="15" max="60" step="5" value={profile.minutesPerSession} onChange={e => setProfile({ ...profile, minutesPerSession: Number(e.target.value) })} className="w-full accent-sky-400" />
           </label>
-          <label className="space-y-1.5 text-slate-300">
-            <span>舊傷或限制（選填）</span>
+          <label className="space-y-1.5 text-slate-300 sm:col-span-2">
+            <span>舊傷或限制（選填，如：手腕、膝、腰）</span>
             <input value={profile.injuries} onChange={e => setProfile({ ...profile, injuries: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </label>
         </div>
@@ -1298,13 +1288,7 @@ export default function App() {
             </label>
           ))}
         </div>
-        <button
-          onClick={() => {
-            setAssessment(prev => ({ ...prev, updatedAt: new Date().toISOString().slice(0, 10), isDemo: false }));
-            showToast('已儲存體適能評估基準！', 'success');
-          }}
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-sm"
-        >
+        <button onClick={() => { setAssessment(prev => ({ ...prev, updatedAt: new Date().toISOString().slice(0, 10), isDemo: false })); showToast('已儲存體適能評估基準！', 'success'); }} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-sm">
           儲存評估結果
         </button>
       </div>
@@ -1354,7 +1338,7 @@ export default function App() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-white">AI 個人化課表</h1>
-          <p className="text-sm text-slate-400">整合個人條件與自動負荷調節紀錄產生純徒手課表。</p>
+          <p className="text-sm text-slate-400">整合個人條件、體適能實測與自動負荷調節產生純徒手課表。</p>
         </div>
         <button onClick={generateRuleBasedPlan} disabled={isGeneratingPlan} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-sm flex items-center gap-2">
           <Sparkles className="w-4 h-4" /> {isGeneratingPlan ? '編排中...' : workoutPlan ? '重新產生課表' : '立即產生每週課表'}
@@ -1366,27 +1350,46 @@ export default function App() {
           <div className="font-bold text-slate-800">尚未產生課表</div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {workoutPlan.days.map((day, idx) => (
-            <div key={day.day} className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div className="text-xs font-bold text-emerald-400">{day.day}</div>
-                <h3 className="font-bold text-base text-white">{day.theme}</h3>
-                <div className="space-y-2">
-                  {day.exercises.map((ex, eIdx) => (
-                    <div key={eIdx} className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
-                      <div className="font-semibold text-white">{ex.name}</div>
-                      <div className="text-slate-400">{ex.sets} 組 × {ex.reps} · 休 {ex.restSec}s</div>
-                      {ex.adjustedFrom && <div className="text-[10px] text-amber-400 mt-0.5">已依「{ex.adjustedFrom}」調整</div>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <button onClick={() => { setActiveDayIndex(idx); setCompletedExercises({}); setCurrentPage('workout'); }} className="w-full py-2.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                <Play className="w-3.5 h-3.5" /> 開始執行此課表
-              </button>
+        <div className="space-y-4">
+          {(workoutPlan.levelLabel || workoutPlan.recoverySummary || workoutPlan.injuryNote) && (
+            <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-slate-700 space-y-1">
+              {workoutPlan.levelLabel && <div className="font-bold text-sky-800">判定等級：{workoutPlan.levelLabel} · 優先加強：{workoutPlan.weakestText}</div>}
+              {workoutPlan.recoverySummary && <div><strong>恢復分析：</strong>{workoutPlan.recoverySummary}</div>}
+              {workoutPlan.injuryNote && <div className="text-amber-700"><strong>傷病保護：</strong>{workoutPlan.injuryNote}</div>}
             </div>
-          ))}
+          )}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {workoutPlan.days.map((day, idx) => (
+              <div key={day.day} className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-xs font-bold ${day.isRecoveryDay ? 'text-emerald-400' : 'text-sky-400'}`}>{day.day} {day.isRecoveryDay ? '· 主動恢復日' : ''}</span>
+                    {day.estimatedMin && <span className="text-[11px] text-slate-400">預估 {day.estimatedMin} 分鐘</span>}
+                  </div>
+                  <h3 className="font-bold text-base text-white">{day.theme}</h3>
+                  {day.rpeText && <div className="text-[11px] text-slate-400">當日強度：{day.rpeText}</div>}
+                  {day.skippedWarnings?.length > 0 && (
+                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">{day.skippedWarnings.join(' ')}</div>
+                  )}
+                  <div className="space-y-2">
+                    {day.exercises.map((ex, eIdx) => (
+                      <div key={eIdx} className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                        <div className="font-semibold text-white flex items-center gap-1.5">
+                          <span>{ex.name}</span>
+                          {ex.isBonus && <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">弱項補強</span>}
+                        </div>
+                        <div className="text-slate-400">{ex.sets} 組 × {ex.reps} · 休 {ex.restSec}s · {ex.rpe}</div>
+                        {ex.adjustedFrom && <div className="text-[10px] text-amber-400 mt-0.5">已依「{ex.adjustedFrom}」調整</div>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <button onClick={() => { setActiveDayIndex(idx); setCompletedExercises({}); setCurrentPage('workout'); }} className="w-full py-2.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5">
+                  <Play className="w-3.5 h-3.5" /> 開始執行此課表
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -1398,9 +1401,7 @@ export default function App() {
         <div className="p-8 rounded-2xl bg-[#0F172A] border border-slate-800 text-center space-y-3 max-w-xl mx-auto">
           <Play className="w-10 h-10 text-sky-400 mx-auto" />
           <h1 className="text-xl font-bold text-white">尚未選擇可執行的課表</h1>
-          <button onClick={() => setCurrentPage('planner')} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs">
-            前往 AI 個人化課表
-          </button>
+          <button onClick={() => setCurrentPage('planner')} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs">前往 AI 個人化課表</button>
         </div>
       );
     }
@@ -1425,17 +1426,9 @@ export default function App() {
           await sbFetch('/rest/v1/workout_sessions', {
             method: 'POST',
             body: JSON.stringify({
-              user_id: supabaseSession.user.id,
-              session_date: record.date,
-              title: record.title,
-              duration_min: record.durationMin,
-              completed_sets: record.completedSets,
-              planned_sets: record.plannedSets,
-              rpe: record.rpe,
-              fatigue: record.fatigue,
-              soreness: record.soreness,
-              recovery: record.recovery,
-              notes: record.notes
+              user_id: supabaseSession.user.id, session_date: record.date, title: record.title,
+              duration_min: record.durationMin, completed_sets: record.completedSets, planned_sets: record.plannedSets,
+              rpe: record.rpe, fatigue: record.fatigue, soreness: record.soreness, recovery: record.recovery, notes: record.notes
             })
           });
           showToast('訓練已完成打卡並儲存至 Supabase 雲端！', 'success');
@@ -1460,8 +1453,6 @@ export default function App() {
             {useEasyVersion ? '目前：簡化友善版' : '切換為簡化版'}
           </button>
         </div>
-
-        {/* 休息計時器（含音效／震動開關） */}
         <div className="p-4 rounded-2xl bg-[#0F172A] border border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-sky-400" />
@@ -1471,32 +1462,23 @@ export default function App() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                try { window.localStorage.setItem(SOUND_STORAGE_KEY, String(next)); } catch {}
-                if (next) playBeep(880, 120, 0.14);
-                showToast(next ? '已開啟倒數音效提醒' : '已切換為靜音模式', 'info');
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1 ${soundEnabled ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
-            >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-              {soundEnabled ? '音效開' : '靜音'}
+            <button type="button" onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              try { window.localStorage.setItem(SOUND_STORAGE_KEY, String(next)); } catch {}
+              if (next) playBeep(880, 120, 0.14);
+              showToast(next ? '已開啟倒數音效提醒' : '已切換為靜音模式', 'info');
+            }} className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1 ${soundEnabled ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />} {soundEnabled ? '音效開' : '靜音'}
             </button>
             <button onClick={() => { setRestSeconds(45); setIsTimerRunning(true); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-white">45s</button>
             <button onClick={() => { setRestSeconds(60); setIsTimerRunning(true); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-white">60s</button>
             <button onClick={() => setIsTimerRunning(!isTimerRunning)} className="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center gap-1">
               {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} {isTimerRunning ? '暫停' : '繼續'}
             </button>
-            <button onClick={() => { setIsTimerRunning(false); setRestSeconds(0); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+            <button onClick={() => { setIsTimerRunning(false); setRestSeconds(0); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"><RotateCcw className="w-3.5 h-3.5" /></button>
           </div>
         </div>
-
-        {/* 動作清單（含未完成／自動調整下次強度） */}
         <div className="space-y-3">
           {activeDay.exercises.map((ex, idx) => {
             const done = Boolean(completedExercises[idx]);
@@ -1505,7 +1487,6 @@ export default function App() {
             const effectiveRest = adj ? adj.restSec : ex.restSec;
             const showEasy = useEasyVersion || Boolean(adj?.forceEasy);
             const matchedEx = EXERCISES.find(item => ex.name.includes(item.name) || item.name.includes(ex.name));
-
             return (
               <div key={idx} className={`p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-[#0F172A] border-slate-800'}`}>
                 <div className="space-y-1">
@@ -1514,36 +1495,18 @@ export default function App() {
                   {adj && (
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300">
                       <span>已依「{adj.reasonLabel}」自動調整下次強度</span>
-                      <button type="button" onClick={() => resetExerciseAdjustment(ex.name)} className="underline text-sky-300">
-                        恢復原目標
-                      </button>
+                      <button type="button" onClick={() => resetExerciseAdjustment(ex.name)} className="underline text-sky-300">恢復原目標</button>
                     </div>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {matchedEx && (
-                    <button onClick={() => setActiveExerciseModal(matchedEx)} className="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center gap-1">
-                      <Eye className="w-3.5 h-3.5" /> 看示範
-                    </button>
+                    <button onClick={() => setActiveExerciseModal(matchedEx)} className="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> 看示範</button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAdjustModalTarget({ index: idx, exercise: ex });
-                      setSelectedAdjustReason(adj?.reasonId || 'fatigue');
-                    }}
-                    className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1"
-                  >
+                  <button type="button" onClick={() => { setAdjustModalTarget({ index: idx, exercise: ex }); setSelectedAdjustReason(adj?.reasonId || 'fatigue'); }} className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1">
                     <SlidersHorizontal className="w-3.5 h-3.5" /> 未完成／調整
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCompletedExercises(prev => ({ ...prev, [idx]: !prev[idx] }));
-                      if (!done) { setRestSeconds(effectiveRest); setIsTimerRunning(true); }
-                    }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white'}`}
-                  >
+                  <button type="button" onClick={() => { setCompletedExercises(prev => ({ ...prev, [idx]: !prev[idx] })); if (!done) { setRestSeconds(effectiveRest); setIsTimerRunning(true); } }} className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white'}`}>
                     <Check className="w-3.5 h-3.5" /> {done ? '已完成' : '標記完成'}
                   </button>
                 </div>
@@ -1551,17 +1514,10 @@ export default function App() {
             );
           })}
         </div>
-
-        {/* 結束打卡回饋 */}
         <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
           <div className="font-bold text-white text-sm">訓練後身體回饋</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            {[
-              { key: 'rpe', label: 'RPE 強度' },
-              { key: 'fatigue', label: '疲勞程度' },
-              { key: 'soreness', label: '肌肉痠痛' },
-              { key: 'recovery', label: '恢復狀態' }
-            ].map(f => (
+            {[{ key: 'rpe', label: 'RPE 強度' }, { key: 'fatigue', label: '疲勞程度' }, { key: 'soreness', label: '肌肉痠痛' }, { key: 'recovery', label: '恢復狀態' }].map(f => (
               <label key={f.key} className="space-y-1">
                 <span className="text-slate-400">{f.label}: <strong className="text-white">{workoutLogForm[f.key]}</strong>/10</span>
                 <input type="range" min="1" max="10" value={workoutLogForm[f.key]} onChange={e => setWorkoutLogForm({ ...workoutLogForm, [f.key]: Number(e.target.value) })} className="w-full accent-emerald-400" />
@@ -1586,9 +1542,7 @@ export default function App() {
               <div className="font-bold text-white text-sm">{item.title}</div>
               <div className="text-xs text-slate-400">{item.date} · {item.durationMin} 分鐘 · 組數 {item.completedSets}/{item.plannedSets} · RPE {item.rpe}</div>
             </div>
-            <button onClick={() => setWorkoutHistory(prev => prev.filter(w => w.id !== item.id))} className="p-2 rounded-lg bg-slate-800 text-slate-400">
-              <Trash2 className="w-4 h-4" />
-            </button>
+            <button onClick={() => setWorkoutHistory(prev => prev.filter(w => w.id !== item.id))} className="p-2 rounded-lg bg-slate-800 text-slate-400"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
       </div>
@@ -1605,11 +1559,7 @@ export default function App() {
             <div key={skill.id} className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-3">
               <h2 className="font-bold text-base text-white">{skill.name}</h2>
               {skill.stages.map((st, idx) => (
-                <button
-                  key={st.label}
-                  onClick={() => { setSkillProgress(prev => ({ ...prev, [skill.id]: idx })); showToast(`已更新為 ${st.label}`, 'success'); }}
-                  className={`w-full text-left p-3 rounded-xl border text-xs ${idx <= currentLv ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
-                >
+                <button key={st.label} onClick={() => { setSkillProgress(prev => ({ ...prev, [skill.id]: idx })); showToast(`已更新為 ${st.label}`, 'success'); }} className={`w-full text-left p-3 rounded-xl border text-xs ${idx <= currentLv ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}`}>
                   <div className="font-bold">{st.label}</div>
                   <div className="text-[11px] opacity-80 mt-0.5">{st.criteria}</div>
                 </button>
@@ -1630,15 +1580,12 @@ export default function App() {
           <input type="number" step="0.1" placeholder="體脂 (%)" value={bodyForm.bodyFat} onChange={e => setBodyForm({ ...bodyForm, bodyFat: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
           <input type="number" step="0.1" placeholder="腰圍 (cm)" value={bodyForm.waist} onChange={e => setBodyForm({ ...bodyForm, waist: e.target.value })} className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
         </div>
-        <button
-          onClick={() => {
-            if (!bodyForm.weight && !bodyForm.waist) return;
-            setBodyRecords(prev => [...prev, { id: `b-${Date.now()}`, date: new Date().toISOString().slice(0, 10), weight: Number(bodyForm.weight) || null, waist: Number(bodyForm.waist) || null, isDemo: false }]);
-            setBodyForm({ weight: '', bodyFat: '', waist: '', hip: '', arm: '', thigh: '' });
-            showToast('已新增身體組成紀錄', 'success');
-          }}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5"
-        >
+        <button onClick={() => {
+          if (!bodyForm.weight && !bodyForm.waist) return;
+          setBodyRecords(prev => [...prev, { id: `b-${Date.now()}`, date: new Date().toISOString().slice(0, 10), weight: Number(bodyForm.weight) || null, waist: Number(bodyForm.waist) || null, isDemo: false }]);
+          setBodyForm({ weight: '', bodyFat: '', waist: '', hip: '', arm: '', thigh: '' });
+          showToast('已新增身體組成紀錄', 'success');
+        }} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5">
           <Plus className="w-4 h-4" /> 新增紀錄
         </button>
       </div>
@@ -1647,10 +1594,7 @@ export default function App() {
           <h2 className="font-bold text-sm text-white flex items-center gap-2"><Lock className="w-4 h-4 text-emerald-400" /> 私人體態照片（僅本機預覽）</h2>
           <label className="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300 cursor-pointer flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" /> 選擇照片
-            <input type="file" accept="image/*" onChange={e => {
-              const file = e.target.files?.[0];
-              if (file) setPrivatePhotos(prev => [{ id: `p-${Date.now()}`, url: URL.createObjectURL(file), date: new Date().toLocaleDateString('zh-TW') }, ...prev]);
-            }} className="hidden" />
+            <input type="file" accept="image/*" onChange={e => { const file = e.target.files?.[0]; if (file) setPrivatePhotos(prev => [{ id: `p-${Date.now()}`, url: URL.createObjectURL(file), date: new Date().toLocaleDateString('zh-TW') }, ...prev]); }} className="hidden" />
           </label>
         </div>
         {privatePhotos.length > 0 && (
@@ -1684,11 +1628,7 @@ export default function App() {
             <Sparkles className="w-4 h-4" /> {isAnalyzing ? '分析中...' : '使用 AI 深度分析'}
           </button>
         </div>
-        {aiAnalysisResult && (
-          <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-sm text-slate-200 whitespace-pre-wrap">
-            {aiAnalysisResult.text}
-          </div>
-        )}
+        {aiAnalysisResult && <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-sm text-slate-200 whitespace-pre-wrap">{aiAnalysisResult.text}</div>}
       </div>
     );
   };
@@ -1752,11 +1692,7 @@ export default function App() {
             {isCheckingForm ? '分析中...' : '開始 AI 動作校正分析'}
           </button>
         </div>
-        {formCheckResult && (
-          <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-sm text-slate-200 whitespace-pre-wrap">
-            {formCheckResult.text}
-          </div>
-        )}
+        {formCheckResult && <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-sm text-slate-200 whitespace-pre-wrap">{formCheckResult.text}</div>}
       </div>
     );
   };
@@ -1781,9 +1717,7 @@ export default function App() {
             </button>
           </form>
         ) : (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
-            目前為本機體驗模式，可直接以訪客身分開始訓練。
-          </div>
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">目前為本機體驗模式，可直接以訪客身分開始訓練。</div>
         )}
         <button onClick={() => { setUser({ name: profile.name || '訪客運動者', isCloud: false }); setCurrentPage('dashboard'); }} className="w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs">
           以訪客身分體驗
@@ -1792,58 +1726,42 @@ export default function App() {
     </div>
   );
 
-  // 精簡後的一般用戶版「個人設定與隱私」（隱藏開發者 API/Supabase 設定）
   const renderSettingsPage = () => (
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="text-2xl font-extrabold text-white">個人設定與隱私</h1>
         <p className="text-sm text-slate-400">管理您的訓練提醒偏好、資料隱私原則與示範紀錄。</p>
       </div>
-
       <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
         <h2 className="font-bold text-sm text-white">訓練提醒偏好</h2>
         <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
           <div className="space-y-0.5">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
-              組間休息倒數音效／震動提醒
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />} 組間休息倒數音效／震動提醒
             </div>
             <div className="text-xs text-slate-400">倒數剩 3、2、1 秒發出提示音，時間到時雙響並震動提醒。</div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              try { window.localStorage.setItem(SOUND_STORAGE_KEY, String(next)); } catch {}
-              if (next) playBeep(880, 120, 0.14);
-              showToast(next ? '已開啟倒數音效提醒' : '已切換為靜音模式', 'info');
-            }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold border shrink-0 ${soundEnabled ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
-          >
+          <button type="button" onClick={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            try { window.localStorage.setItem(SOUND_STORAGE_KEY, String(next)); } catch {}
+            if (next) playBeep(880, 120, 0.14);
+            showToast(next ? '已開啟倒數音效提醒' : '已切換為靜音模式', 'info');
+          }} className={`px-4 py-2 rounded-xl text-xs font-bold border shrink-0 ${soundEnabled ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
             {soundEnabled ? '已開啟' : '已靜音'}
           </button>
         </div>
       </div>
-
       <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
         <div className="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-          <div>
-            <strong className="text-white block mb-1">安全與專業原則</strong>
-            本平台不提供醫療診斷、不承諾特定減重或體態成果、亦不宣稱可局部減脂。訓練過程若有疼痛或不適請立即停止並尋求專業評估。
-          </div>
+          <div><strong className="text-white block mb-1">安全與專業原則</strong>本平台不提供醫療診斷、不承諾特定減重或體態成果。訓練過程若有疼痛或不適請立即停止並尋求專業評估。</div>
         </div>
         <div className="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
           <Lock className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-          <div>
-            <strong className="text-white block mb-1">資料與影音隱私保護</strong>
-            您的個人體態照片與 AI 動作分析影片皆<strong>不會上傳至資料庫</strong>，僅於裝置本機瀏覽器處理與預覽。
-          </div>
+          <div><strong className="text-white block mb-1">資料與影音隱私保護</strong>您的個人體態照片與 AI 動作分析影片皆<strong>不會上傳至資料庫</strong>，僅於裝置本機瀏覽器處理與預覽。</div>
         </div>
-        <button onClick={clearDemoData} className="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
-          清除所有預載示範資料
-        </button>
+        <button onClick={clearDemoData} className="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">清除所有預載示範資料</button>
       </div>
     </div>
   );
@@ -1935,66 +1853,45 @@ export default function App() {
         {renderContent()}
       </main>
 
-      {/* 未完成原因選擇與自動調整彈窗 */}
       {adjustModalTarget && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setAdjustModalTarget(null)}>
           <div className="bg-[#0F172A] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-bold text-white">記錄未完成並自動調整</h2>
-                <p className="text-xs text-slate-400">動作：{adjustModalTarget.exercise.name}</p>
-              </div>
+              <div><h2 className="text-lg font-bold text-white">記錄未完成並自動調整</h2><p className="text-xs text-slate-400">動作：{adjustModalTarget.exercise.name}</p></div>
               <button onClick={() => setAdjustModalTarget(null)} className="text-slate-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             <div className="space-y-2">
               {ADJUST_REASONS.map(r => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => setSelectedAdjustReason(r.id)}
-                  className={`w-full text-left p-3 rounded-xl border text-xs transition ${selectedAdjustReason === r.id ? 'bg-amber-500/20 border-amber-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-300'}`}
-                >
-                  <div className="font-bold">{r.label}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{r.desc}</div>
+                <button key={r.id} type="button" onClick={() => setSelectedAdjustReason(r.id)} className={`w-full text-left p-3 rounded-xl border text-xs transition ${selectedAdjustReason === r.id ? 'bg-amber-500/20 border-amber-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-300'}`}>
+                  <div className="font-bold">{r.label}</div><div className="text-[11px] text-slate-400 mt-0.5">{r.desc}</div>
                 </button>
               ))}
             </div>
             <div className="flex justify-end gap-2">
               <button onClick={() => setAdjustModalTarget(null)} className="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">取消</button>
-              <button onClick={applyExerciseAdjustment} className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs">
-                套用自動調整
-              </button>
+              <button onClick={applyExerciseAdjustment} className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-xs">套用自動調整</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 動作示範彈窗 */}
       {activeExerciseModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setActiveExerciseModal(null)}>
           <div className="bg-[#0F172A] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-bold text-white">{activeExerciseModal.name}</h2>
-                <p className="text-xs text-slate-400">{activeExerciseModal.en} · {activeExerciseModal.setsReps}</p>
-              </div>
+              <div><h2 className="text-xl font-bold text-white">{activeExerciseModal.name}</h2><p className="text-xs text-slate-400">{activeExerciseModal.en} · {activeExerciseModal.setsReps}</p></div>
               <button onClick={() => setActiveExerciseModal(null)} className="p-1 text-slate-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             <ExerciseDemoVisual exerciseId={activeExerciseModal.id} />
             <div className="space-y-1.5 text-xs">
               <div className="font-bold text-emerald-400">執行步驟</div>
-              <ol className="list-decimal list-inside space-y-1 text-slate-300">
-                {activeExerciseModal.steps.map((s, i) => <li key={i}>{s}</li>)}
-              </ol>
+              <ol className="list-decimal list-inside space-y-1 text-slate-300">{activeExerciseModal.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
             </div>
-            <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200">
-              <strong>安全與注意事項：</strong>{activeExerciseModal.safety}
-            </div>
+            <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"><strong>安全與注意事項：</strong>{activeExerciseModal.safety}</div>
           </div>
         </div>
       )}
 
-      {/* Toast */}
       {toast && (
         <div className="fixed bottom-4 right-4 z-50 max-w-sm">
           <div className={`px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${
