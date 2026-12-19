@@ -1128,6 +1128,60 @@ export default function App() {
     return { count, totalMin, totalCompleted, totalPlanned, completionRate, avgRpe };
   }, [workoutHistory]);
 
+  // 六大體適能雷達圖資料（未測驗項目以 0 分呈現並誠實標示）
+  const radarData = useMemo(() => [
+    {
+      metric: '心肺耐力',
+      score: assessment.cardioSteps != null ? Math.min(100, Math.round((assessment.cardioSteps / 60) * 100)) : 0,
+      raw: assessment.cardioSteps != null ? `${assessment.cardioSteps} 步/分` : '尚未測驗'
+    },
+    {
+      metric: '下肢肌力',
+      score: assessment.squats != null ? Math.min(100, Math.round((assessment.squats / 30) * 100)) : 0,
+      raw: assessment.squats != null ? `${assessment.squats} 次` : '尚未測驗'
+    },
+    {
+      metric: '上肢肌耐力',
+      score: assessment.pushups != null ? Math.min(100, Math.round((assessment.pushups / 25) * 100)) : 0,
+      raw: assessment.pushups != null ? `${assessment.pushups} 次` : '尚未測驗'
+    },
+    {
+      metric: '核心穩定',
+      score: assessment.plankSec != null ? Math.min(100, Math.round((assessment.plankSec / 90) * 100)) : 0,
+      raw: assessment.plankSec != null ? `${assessment.plankSec} 秒` : '尚未測驗'
+    },
+    {
+      metric: '柔軟度',
+      score: assessment.flexibilityCm != null ? Math.min(100, Math.max(10, Math.round(((assessment.flexibilityCm + 15) / 35) * 100))) : 0,
+      raw: assessment.flexibilityCm != null ? `${assessment.flexibilityCm} cm` : '尚未測驗'
+    },
+    {
+      metric: '平衡能力',
+      score: assessment.balanceSec != null ? Math.min(100, Math.round((assessment.balanceSec / 45) * 100)) : 0,
+      raw: assessment.balanceSec != null ? `${assessment.balanceSec} 秒` : '尚未測驗'
+    }
+  ], [assessment]);
+
+  // 將產生的課表同步儲存至 Supabase（若未登入雲端則自動略過）
+  const savePlanToSupabase = async (plan) => {
+    if (!supabaseSession?.user?.id || !isSupabaseConfigured) return;
+    try {
+      await sbFetch('/rest/v1/workout_plans', {
+        method: 'POST',
+        body: JSON.stringify({
+          user_id: supabaseSession.user.id,
+          primary_goal_name: plan.primaryGoalName,
+          minutes_per_session: plan.minutesPerSession,
+          source_label: plan.sourceLabel,
+          injury_note: plan.injuryNote,
+          plan_data: plan
+        })
+      });
+    } catch (err) {
+      showToast(`課表雲端同步失敗：${err.message}`, 'error');
+    }
+  };
+
   // 呼叫 Gemini API 產生 JSON 或文字內容（優先走 Vercel 後端 /api/gemini，保護金鑰）
   const callGeminiAPI = async (promptText) => {
     const cleanKey = geminiApiKey.trim();
@@ -1850,6 +1904,136 @@ export default function App() {
       </div>
     </div>
   );
+
+  // 頁面 4：六大體適能評估
+  const renderAssessmentPage = () => {
+    const fields = [
+      { key: 'cardioSteps', label: '心肺耐力（原地高抬腿 1 分鐘步數）', unit: '步', placeholder: '例如 48' },
+      { key: 'squats', label: '下肢肌力（標準徒手深蹲最大次數）', unit: '次', placeholder: '例如 18' },
+      { key: 'pushups', label: '上肢肌耐力（徒手伏地挺身最大次數）', unit: '次', placeholder: '例如 10' },
+      { key: 'plankSec', label: '核心穩定（前臂棒式維持秒數）', unit: '秒', placeholder: '例如 40' },
+      { key: 'flexibilityCm', label: '柔軟度（坐姿體前彎，可為負值）', unit: 'cm', placeholder: '例如 5' },
+      { key: 'balanceSec', label: '平衡能力（睜眼單腳站立秒數）', unit: '秒', placeholder: '例如 28' }
+    ];
+
+    const handleSaveAssessment = async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const nextAssess = {
+        ...assessment,
+        updatedAt: today,
+        isDemo: false
+      };
+      setAssessment(nextAssess);
+
+      const newHistItem = {
+        id: `assess-${Date.now()}`,
+        recordedAt: today,
+        cardioSteps: nextAssess.cardioSteps,
+        squats: nextAssess.squats,
+        pushups: nextAssess.pushups,
+        plankSec: nextAssess.plankSec,
+        flexibilityCm: nextAssess.flexibilityCm,
+        balanceSec: nextAssess.balanceSec,
+        isDemo: false
+      };
+
+      if (supabaseSession?.user?.id && isSupabaseConfigured) {
+        try {
+          await sbFetch('/rest/v1/fitness_assessments', {
+            method: 'POST',
+            body: JSON.stringify({
+              user_id: supabaseSession.user.id,
+              cardio_steps: nextAssess.cardioSteps,
+              squats: nextAssess.squats,
+              pushups: nextAssess.pushups,
+              plank_sec: nextAssess.plankSec,
+              flexibility_cm: nextAssess.flexibilityCm,
+              balance_sec: nextAssess.balanceSec,
+              recorded_at: new Date().toISOString()
+            })
+          });
+          showToast('體適能評估已儲存至 Supabase 雲端！', 'success');
+        } catch (err) {
+          showToast(`雲端儲存失敗，僅暫存本機：${err.message}`, 'error');
+        }
+      } else {
+        showToast('已更新體適能評估基準（本機暫存）！', 'success');
+      }
+      setAssessmentHistory(prev => [newHistItem, ...prev]);
+    };
+
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">六大體適能評估</h1>
+          <p className="text-sm text-slate-400">可依自身狀況填寫，不適合或尚未測驗的項目請直接留白，系統不會以假分數填補。</p>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-400">上次更新：{assessment.updatedAt}</span>
+            <label className="flex items-center gap-2 text-slate-300">
+              <span>建議重測週期：</span>
+              <select
+                value={retestIntervalWeeks}
+                onChange={e => setRetestIntervalWeeks(Number(e.target.value))}
+                className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs outline-none"
+              >
+                <option value={2}>每 2 週</option>
+                <option value={4}>每 4 週</option>
+                <option value={8}>每 8 週</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {fields.map(f => (
+              <label key={f.key} className="space-y-1.5 text-xs text-slate-300">
+                <span>{f.label}</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    placeholder={f.placeholder}
+                    value={assessment[f.key] ?? ''}
+                    onChange={e => {
+                      const val = e.target.value === '' ? null : Number(e.target.value);
+                      setAssessment(prev => ({ ...prev, [f.key]: val, isDemo: false }));
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm outline-none focus:border-sky-500"
+                  />
+                  <span className="text-slate-400 shrink-0 w-8">{f.unit}</span>
+                </div>
+              </label>
+            ))}
+          </div>
+
+          <button
+            onClick={handleSaveAssessment}
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold text-sm"
+          >
+            儲存評估結果
+          </button>
+        </div>
+
+        {assessmentHistory.length > 0 && (
+          <div className="p-5 rounded-2xl bg-[#0F172A] border border-slate-800 space-y-3">
+            <h2 className="font-bold text-sm text-white">歷史評估紀錄</h2>
+            <div className="space-y-2 text-xs">
+              {assessmentHistory.slice(0, 5).map(h => (
+                <div key={h.id} className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-white">{h.recordedAt} {h.isDemo ? '（示範）' : ''}</span>
+                  <span className="text-slate-400">
+                    心肺 {h.cardioSteps ?? '—'} · 深蹲 {h.squats ?? '—'} · 伏地挺身 {h.pushups ?? '—'} · 棒式 {h.plankSec ?? '—'}s · 平衡 {h.balanceSec ?? '—'}s
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   // 頁面 11.5：AI 動作分析（錄影 / 上傳影片擷取關鍵影格）
   const renderFormCheckPage = () => {
     const targetExercise = EXERCISES.find(e => e.id === formCheckExerciseId) || EXERCISES[0];
